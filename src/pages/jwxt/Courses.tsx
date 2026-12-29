@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Icon } from '@/components/ui/Icon'
 import {
   MAX_TERM_CREDITS,
@@ -40,11 +41,44 @@ export default function Courses() {
   usePageTitle('选课中心 · 教务系统')
   const { selectedCourses, selectedCredits, selectCourse, dropCourse } = useJwxt()
 
-  const [keyword, setKeyword] = useState('')
-  const [college, setCollege] = useState('全部')
-  const [category, setCategory] = useState<'全部' | CourseCategory>('全部')
-  const [quick, setQuick] = useState<QuickFilter>('all')
-  const [sort, setSort] = useState<SortKey>('default')
+  /* 筛选条件全部存在 URL 查询参数里：刷新、分享链接、前进后退都能保持 */
+  const [searchParams, setSearchParams] = useSearchParams()
+  const qParam = searchParams.get('q') ?? ''
+  const rawCollege = searchParams.get('college')
+  const college = rawCollege && courseColleges.includes(rawCollege) ? rawCollege : '全部'
+  const rawCategory = searchParams.get('cat')
+  const category: '全部' | CourseCategory =
+    rawCategory && courseCategories.includes(rawCategory as CourseCategory) ? (rawCategory as CourseCategory) : '全部'
+  const rawQuick = searchParams.get('quick')
+  const quick: QuickFilter = QUICK_FILTERS.some((item) => item.value === rawQuick) ? (rawQuick as QuickFilter) : 'all'
+  const rawSort = searchParams.get('sort')
+  const sort: SortKey = SORT_OPTIONS.some((option) => option.value === rawSort) ? (rawSort as SortKey) : 'default'
+
+  /* 输入框草稿在 URL 变化时自动跟随（渲染期派生，保证输入法组合输入不被打断） */
+  const [draftState, setDraftState] = useState({ source: qParam, value: qParam })
+  const keyword = draftState.source === qParam ? draftState.value : qParam
+
+  const updateParams = (mutate: (next: URLSearchParams) => void) => {
+    const next = new URLSearchParams(searchParams)
+    mutate(next)
+    setSearchParams(next, { replace: true, preventScrollReset: true })
+  }
+
+  const setParam = (key: string, value: string, defaultValue: string) => {
+    updateParams((next) => {
+      if (!value || value === defaultValue) next.delete(key)
+      else next.set(key, value)
+    })
+  }
+
+  const setKeyword = (value: string) => {
+    setDraftState({ source: qParam, value })
+    setParam('q', value, '')
+  }
+  const setCollege = (value: string) => setParam('college', value, '全部')
+  const setCategory = (value: '全部' | CourseCategory) => setParam('cat', value, '全部')
+  const setQuick = (value: QuickFilter) => setParam('quick', value, 'all')
+  const setSort = (value: SortKey) => setParam('sort', value, 'default')
 
   const [dropTarget, setDropTarget] = useState<Course | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -79,11 +113,8 @@ export default function Courses() {
   const hasFilter = keyword.trim() !== '' || college !== '全部' || category !== '全部' || quick !== 'all'
 
   const resetFilters = () => {
-    setKeyword('')
-    setCollege('全部')
-    setCategory('全部')
-    setQuick('all')
-    setSort('default')
+    setDraftState({ source: qParam, value: '' })
+    setSearchParams(new URLSearchParams(), { replace: true, preventScrollReset: true })
   }
 
   const filtered = useMemo(() => {
