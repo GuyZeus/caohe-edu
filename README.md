@@ -26,7 +26,7 @@
 | --- | --- | --- |
 | 登录 | `/jwxt/login` | 学号 + 密码表单、显示/隐藏密码、错误提示、演示账号一键填入 |
 | 学业概览 | `/jwxt` | 问候语、GPA / 学分 / 本学期已选 / 专业排名统计、课表速览、待办与通知 |
-| 选课中心 | `/jwxt/courses` | 31 门课程，支持搜索、按开课单位 / 类别筛选与排序；选课 / 退选弹窗确认、时间冲突、名额已满、学分上限（28 学分）校验 |
+| 选课中心 | `/jwxt/courses` | 31 门课程，支持搜索、按开课单位 / 类别筛选、排序与快捷筛选；筛选条件同步到 URL（`?q=&college=&cat=&quick=&sort=`），刷新或分享链接均可保持；选课 / 退选弹窗确认、时间冲突、名额已满、学分上限（28 学分）校验 |
 | 我的课表 | `/jwxt/schedule` | 周次切换（全部 / 1–8 周 / 9–16 周）、周一至周五色块课表、已选课程一览 |
 | 成绩查询 | `/jwxt/grades` | 学期筛选、GPA / 加权均分 / 获得学分 / 修读门数统计、成绩明细与绩点换算说明 |
 | 个人信息 | `/jwxt/profile` | 学籍信息、培养方案进度、账号说明、快捷入口 |
@@ -70,9 +70,12 @@ npm run lint       # oxlint 检查
 
 ## 部署
 
-产物为纯静态站点（`dist/`），可部署至任意静态托管服务（GitHub Pages、Cloudflare Pages、Netlify、Vercel 等）。
+**在线演示（GitHub Pages）**：https://guyzeus.github.io/caohe-edu/
 
-由于使用浏览器 History 路由，服务器需将所有未匹配路径回退到 `index.html`。本项目的 `vite.config.ts` 内置了一个小插件：`npm run build` 时会自动复制 `dist/index.html` 为 `dist/404.html`，因此在 **GitHub Pages** 上无需额外配置即可直接支持所有深链接；其他平台请配置 SPA fallback 规则。
+仓库已配置自动部署：推送到 `main` 分支后，GitHub Actions 会依次执行 `npm ci → lint → build → 发布到 GitHub Pages`（见 `.github/workflows/deploy.yml`）。首次使用前请在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**（工作流中已带 `enablement: true`，通常会自动开启）。
+
+- **子路径适配**：GitHub Pages 项目页面的地址形如 `https://<user>.github.io/<repo>/`。工作流构建时通过环境变量 `VITE_BASE=/${{ github.event.repository.name }}/` 注入前缀，`vite.config.ts` 的 `base` 与 `src/router.tsx` 的路由 `basename` 会自动跟随。本地验证子路径构建：`VITE_BASE=/caohe-edu/ npm run build`，再用 `VITE_BASE=/caohe-edu/ npm run preview` 打开 `http://localhost:4173/caohe-edu/`。
+- **深链接回退**：本项目的 `vite.config.ts` 内置了一个小插件，`npm run build` 时会自动复制 `dist/index.html` 为 `dist/404.html`，因此在 GitHub Pages 上刷新 `/news/xxx` 等深层路由也能由前端路由接管。部署到其他静态托管（Cloudflare Pages、Netlify、Vercel 等）时请配置 SPA fallback 规则（回退到 `index.html`），使用根路径或自定义域名时无需设置 `VITE_BASE`。
 
 ## 目录结构
 
