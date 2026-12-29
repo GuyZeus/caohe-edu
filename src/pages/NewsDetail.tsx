@@ -10,6 +10,7 @@ import { formatNewsDate, getNews, newsSorted } from '@/data/news'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { formatDateDot } from '@/lib/format'
 import { buildArticleOutline } from '@/lib/newsReading'
+import { absoluteAssetUrl, canonicalUrl, getSiteUrl, type SeoOptions } from '@/lib/seo'
 
 const FONT_SIZES = [
   { value: 'sm', label: '小' },
@@ -47,7 +48,46 @@ async function copyLinkToClipboard(text: string): Promise<boolean> {
 export default function NewsDetail() {
   const { id } = useParams()
   const item = getNews(id)
-  usePageTitle(item ? item.title : '新闻未找到')
+  const seo: SeoOptions | undefined = item
+    ? {
+        description: item.summary,
+        image: item.cover,
+        imageAlt: item.title,
+        type: 'article',
+        publishedTime: item.date,
+        section: item.category,
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'NewsArticle',
+            headline: item.title,
+            description: item.summary,
+            datePublished: item.date,
+            dateModified: item.date,
+            articleSection: item.category,
+            inLanguage: 'zh-CN',
+            mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl(`/news/${item.id}`) },
+            image: [absoluteAssetUrl(item.cover)],
+            author: { '@type': 'Organization', name: item.source },
+            publisher: {
+              '@type': 'Organization',
+              name: '漕河大学',
+              logo: { '@type': 'ImageObject', url: absoluteAssetUrl('icons/icon-512.png') },
+            },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: '首页', item: getSiteUrl() },
+              { '@type': 'ListItem', position: 2, name: '新闻中心', item: canonicalUrl('/news') },
+              { '@type': 'ListItem', position: 3, name: item.title, item: canonicalUrl(`/news/${item.id}`) },
+            ],
+          },
+        ],
+      }
+    : undefined
+  usePageTitle(item ? item.title : '新闻未找到', seo)
 
   const body = item?.body ?? []
   const outline = buildArticleOutline(body)

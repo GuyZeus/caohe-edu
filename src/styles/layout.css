@@ -47,7 +47,7 @@
     font-size: var(--text-2xs);
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    opacity: 0.62;
+    opacity: 1;
   }
 
   .topbar__links {
@@ -314,6 +314,7 @@
     background: var(--c-paper);
     color: var(--c-ink);
     box-shadow: var(--shadow-lg);
+    overscroll-behavior: contain;
 
     &::backdrop {
       background: rgb(4 22 28 / 0.5);

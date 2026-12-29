@@ -9,7 +9,7 @@ async function loginDefault(page: Page) {
 
 async function loginAs(page: Page, name: string) {
   await page.goto('/jwxt/login')
-  await page.getByRole('button', { name: `填入${name}账号` }).click()
+  await page.getByRole('button', { name: new RegExp(`填入\\s*${name}`) }).click()
   await page.getByRole('button', { name: '登录教务系统' }).click()
   await expect(page).toHaveURL(/\/jwxt$/)
 }
@@ -93,9 +93,9 @@ test('W4：招生选科助手按选考科目与兴趣方向筛选专业并链接
 
 test('J1：多演示账号登录后展示各自的专业、成绩、培养方案与独立选课', async ({ page }) => {
   await page.goto('/jwxt/login')
-  await expect(page.getByRole('button', { name: '填入林知远账号' })).toBeVisible()
-  await expect(page.getByRole('button', { name: '填入苏晚晴账号' })).toBeVisible()
-  await expect(page.getByRole('button', { name: '填入陆行舟账号' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /填入\s*林知远/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /填入\s*苏晚晴/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /填入\s*陆行舟/ })).toBeVisible()
 
   await loginAs(page, '苏晚晴')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('苏晚晴同学')

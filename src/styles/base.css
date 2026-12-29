@@ -81,6 +81,11 @@
 
   dialog {
     color: inherit;
+    overscroll-behavior: contain;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   [hidden] {

@@ -161,7 +161,7 @@ export default function Overview() {
             </AppLink>
           </div>
           <div className="jw-card__body">
-            <div className="jw-week-scroll">
+            <div className="jw-week-scroll" role="region" aria-label="本周课表（可横向滚动）" tabIndex={0}>
               <div className="jw-week">
                 {weekColumns.map((day) => (
                   <div className="jw-week__day" key={day.value}>

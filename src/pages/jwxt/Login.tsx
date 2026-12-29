@@ -170,8 +170,8 @@ export default function Login() {
                     type="button"
                     className="login-account"
                     onClick={() => fillAccount(account)}
-                    aria-label={`填入${account.name}账号`}
                   >
+                    <span className="visually-hidden">填入</span>
                     <span className="login-account__avatar" aria-hidden="true">
                       {account.name.slice(0, 1)}
                     </span>

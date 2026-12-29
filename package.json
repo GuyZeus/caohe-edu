@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/postbuild.mjs",
     "lint": "oxlint",
+    "budget": "node scripts/check-budget.mjs",
+    "lighthouse": "lhci autorun --config=./lighthouserc.json",
     "preview": "vite preview",
     "optimize:images": "node scripts/optimize-images.mjs",
     "test": "vitest run",
@@ -19,6 +21,8 @@
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

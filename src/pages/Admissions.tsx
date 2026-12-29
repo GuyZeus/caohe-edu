@@ -131,7 +131,7 @@ export default function Admissions() {
           <div className="program-grid program-grid--3">
             {graduate.points.map((point) => (
               <article key={point.title} className="program-card">
-                <h4>{point.title}</h4>
+                <h3>{point.title}</h3>
                 <p>{point.desc}</p>
               </article>
             ))}

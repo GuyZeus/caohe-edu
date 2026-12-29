@@ -25,6 +25,7 @@ export default defineConfig({
         'src/lib/scheduleExport.ts',
         'src/lib/gradeAnalytics.ts',
         'src/lib/theme.ts',
+        'src/lib/seo.ts',
         'src/lib/enrollment.ts',
         'src/lib/planProgress.ts',
         'src/lib/newsReading.ts',

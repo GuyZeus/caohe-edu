@@ -33,7 +33,7 @@
   --c-teal-50: light-dark(#eef7f8, #122c35);
 
   /* ---- Palette · 鎏金 ---- */
-  --c-gold-700: light-dark(#8f6b2e, #e2c285);
+  --c-gold-700: light-dark(#7a5a22, #e2c285);
   --c-gold-600: light-dark(#ad8543, #d8b878);
   --c-gold-500: #c7a05a;
   --c-gold-400: #d8b878;
@@ -55,7 +55,7 @@
   --c-success-bg: light-dark(#e5f4ec, #173a2d);
   --c-danger: light-dark(#ad382e, #ff9b90);
   --c-danger-bg: light-dark(#fbebe8, #3a1f1d);
-  --c-warn: light-dark(#9a6413, #f0bd63);
+  --c-warn: light-dark(#8a5a10, #f0bd63);
   --c-warn-bg: light-dark(#fdf2dc, #3b2c14);
 
   /* ---- Semantic tokens ---- */

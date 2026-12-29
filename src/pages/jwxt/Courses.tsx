@@ -9,6 +9,7 @@ import {
   type Course,
   type CourseCategory,
 } from '@/data/courses'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useJwxt } from '@/hooks/useJwxt'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import {
@@ -101,6 +102,7 @@ export default function Courses() {
 
   const [dropTarget, setDropTarget] = useState<Course | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
+  useFocusTrap(dialogRef, dropTarget !== null)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -551,7 +553,7 @@ export default function Courses() {
           </div>
         ) : null}
         <div className="jw-dialog__actions">
-          <button type="button" className="btn btn--outline" onClick={() => setDropTarget(null)}>
+          <button type="button" className="btn btn--outline" autoFocus onClick={() => setDropTarget(null)}>
             再想想
           </button>
           <button type="button" className="btn btn--primary" onClick={handleConfirmDrop}>

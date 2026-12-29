@@ -9,7 +9,10 @@ import '@/styles/pages.css'
 import '@/styles/jwxt.css'
 import { JwxtProvider } from '@/context/JwxtProvider'
 import { RootErrorBoundary } from '@/components/layout/RootErrorBoundary'
+import { registerServiceWorker } from '@/lib/pwa'
 import { router } from '@/router'
+
+registerServiceWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

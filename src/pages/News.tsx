@@ -108,7 +108,7 @@ export default function News() {
             </div>
 
             <search className="news-search">
-              <form className="news-search__form" role="search" onSubmit={handleSubmit}>
+              <form className="news-search__form" onSubmit={handleSubmit}>
                 <label htmlFor="news-search-input" className="visually-hidden">
                   搜索新闻
                 </label>

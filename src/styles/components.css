@@ -180,7 +180,7 @@
     letter-spacing: 0.24em;
     line-height: 1.4;
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: var(--c-gold-700);
 
     &::before {
       content: "";

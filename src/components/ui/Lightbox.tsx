@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { GalleryItem } from '@/data/campus'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useLightDismiss } from '@/hooks/useLightDismiss'
 import { Icon } from './Icon'
 import { ResponsiveImage } from './ResponsiveImage'
@@ -17,6 +18,7 @@ export function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   useLightDismiss(dialogRef)
   const isOpen = index !== null
+  useFocusTrap(dialogRef, isOpen)
 
   useEffect(() => {
     const dialog = dialogRef.current

@@ -1,11 +1,21 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { applySeo, getRoutePath, type SeoOptions } from '@/lib/seo'
 
-const SITE_NAME = '漕河大学'
-const DEFAULT_TITLE = '漕河大学 · 上善若水 厚德致远'
+/**
+ * 为每个页面设置唯一的 document.title，并同步 description、canonical、
+ * Open Graph / Twitter 卡片与 JSON-LD；页面可通过第二个参数补充页面级信息。
+ */
+export function usePageTitle(title?: string, seo?: SeoOptions) {
+  const location = useLocation()
+  const seoKey = seo ? JSON.stringify(seo) : ''
 
-/** 为每个页面设置唯一的 document.title（标题为空时使用默认首页标题） */
-export function usePageTitle(title?: string) {
   useEffect(() => {
-    document.title = title ? `${title} · ${SITE_NAME}` : DEFAULT_TITLE
-  }, [title])
+    const parsed = seoKey ? (JSON.parse(seoKey) as SeoOptions) : {}
+    applySeo({
+      ...parsed,
+      title,
+      path: getRoutePath(location.pathname),
+    })
+  }, [title, location.pathname, seoKey])
 }

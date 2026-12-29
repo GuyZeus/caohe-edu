@@ -9,11 +9,48 @@ import { getCollege } from '@/data/colleges'
 import { getCollegeExtra } from '@/data/collegeExtras'
 import { newsSorted } from '@/data/news'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { absoluteAssetUrl, canonicalUrl, getSiteUrl, type SeoOptions } from '@/lib/seo'
 
 export default function CollegeDetail() {
   const { slug } = useParams()
   const college = getCollege(slug)
-  usePageTitle(college ? college.name : '未找到学院')
+  const seo: SeoOptions | undefined = college
+    ? {
+        description: college.intro,
+        image: college.image,
+        imageAlt: `${college.name}校园与教学环境`,
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollegeOrUniversity',
+            name: college.name,
+            alternateName: college.nameEn,
+            description: college.intro,
+            url: canonicalUrl(`/schools/${college.slug}`),
+            image: absoluteAssetUrl(college.image),
+            foundingDate: String(college.founded),
+            parentOrganization: { '@type': 'CollegeOrUniversity', name: '漕河大学', url: getSiteUrl() },
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: '漕河新区学府大道 1 号',
+              addressLocality: '保定市',
+              addressRegion: '河北省',
+              addressCountry: 'CN',
+            },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: '首页', item: getSiteUrl() },
+              { '@type': 'ListItem', position: 2, name: '院系设置', item: canonicalUrl('/schools') },
+              { '@type': 'ListItem', position: 3, name: college.name, item: canonicalUrl(`/schools/${college.slug}`) },
+            ],
+          },
+        ],
+      }
+    : undefined
+  usePageTitle(college ? college.name : '未找到学院', seo)
 
   if (!college) {
     return (

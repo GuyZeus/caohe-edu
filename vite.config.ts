@@ -14,6 +14,22 @@ function resolveBase(raw: string | undefined): string {
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`
 }
 
+/** 站点绝对地址（含部署 base），用于 canonical / Open Graph / JSON-LD */
+function resolveSiteUrl(base: string): string {
+  const origin = (process.env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '') || 'https://guyzeus.github.io'
+  return `${origin}${base}`
+}
+
+/** 把 index.html 中的 __SITE_URL__ 替换为当前构建的站点地址 */
+function seoHtmlPlugin(base: string): Plugin {
+  return {
+    name: 'caohe-seo-html',
+    transformIndexHtml(html) {
+      return html.replaceAll('__SITE_URL__', resolveSiteUrl(base))
+    },
+  }
+}
+
 /**
  * GitHub Pages 等静态托管没有 SPA 回退规则：
  * 构建结束后把 index.html 复制一份为 404.html，
@@ -30,16 +46,19 @@ function spaFallback404(): Plugin {
   }
 }
 
-export default defineConfig({
-  base: resolveBase(process.env.VITE_BASE),
-  plugins: [react(), spaFallback404()],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+export default defineConfig(() => {
+  const base = resolveBase(process.env.VITE_BASE)
+  return {
+    base,
+    plugins: [react(), seoHtmlPlugin(base), spaFallback404()],
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+      },
     },
-  },
-  build: {
-    target: 'es2023',
-    assetsInlineLimit: 4096,
-  },
+    build: {
+      target: 'es2023',
+      assetsInlineLimit: 4096,
+    },
+  }
 })

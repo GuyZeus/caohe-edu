@@ -43,12 +43,12 @@
     background: var(--c-paper-2);
     font-size: 0.66rem;
     font-weight: 700;
-    color: var(--color-text-3);
+    color: var(--color-text-2);
     line-height: 1;
   }
 
   .chip[aria-pressed="true"] .chip__count {
-    background: rgb(255 255 255 / 0.18);
+    background: var(--c-teal-950);
     color: #fff;
   }
 
@@ -408,7 +408,7 @@
     font-family: var(--font-serif);
     font-size: 1rem;
     letter-spacing: 0.08em;
-    color: var(--c-gold-600);
+    color: var(--c-gold-700);
     transition: color 0.35s ease;
   }
 
@@ -667,7 +667,7 @@
         font-family: var(--font-sans);
         font-size: var(--text-xs);
         font-weight: 600;
-        color: var(--c-gold-600);
+        color: var(--c-gold-700);
       }
     }
   }
@@ -1234,7 +1234,7 @@
     font-size: 1.4rem;
     font-weight: 700;
     line-height: 1.2;
-    color: var(--c-gold-500);
+    color: var(--c-gold-700);
   }
 
   .major-card__meta {
@@ -1394,6 +1394,7 @@
     }
   }
 
+  .program-grid--3 .program-card h3,
   .program-grid--3 .program-card h4 {
     margin-block-start: 0;
   }
@@ -2017,7 +2018,7 @@
     font-size: 1.9rem;
     font-weight: 700;
     line-height: 1;
-    color: var(--c-gold-500);
+    color: var(--c-gold-700);
   }
 
   .life-card__list {
@@ -2128,6 +2129,7 @@
     background: #061e26;
     color: #fff;
     box-shadow: var(--shadow-lg);
+    overscroll-behavior: contain;
 
     &::backdrop {
       background: rgb(3 16 21 / 0.9);
@@ -2362,7 +2364,7 @@
     font-weight: 700;
     line-height: 0.95;
     letter-spacing: 0.04em;
-    color: color-mix(in srgb, var(--c-teal-500) 55%, transparent);
+    color: var(--c-teal-600);
   }
 
   .not-found__inner h1 {

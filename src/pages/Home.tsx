@@ -11,13 +11,51 @@ import { university } from '@/data/school'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { collegeIcon } from '@/lib/collegeIcon'
 import { formatDateDot } from '@/lib/format'
+import { absoluteAssetUrl, getSiteUrl, type SeoOptions } from '@/lib/seo'
 
 const featuredNews = newsSorted.filter((item) => item.featured)
 const notices = newsSorted.filter((item) => item.category === '通知公告')
 const campusShots = [gallery[2], gallery[3], gallery[4], gallery[5]]
 
+const HOME_SEO: SeoOptions = {
+  description: university.introShort,
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: university.name,
+      alternateName: university.nameEn,
+      url: getSiteUrl(),
+      inLanguage: 'zh-CN',
+      description: university.introShort,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollegeOrUniversity',
+      name: university.name,
+      alternateName: university.nameEn,
+      url: getSiteUrl(),
+      logo: absoluteAssetUrl('icons/icon-512.png'),
+      image: absoluteAssetUrl(),
+      description: university.introShort,
+      foundingDate: String(university.founded),
+      motto: university.motto,
+      telephone: university.phone,
+      email: university.email,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: university.address,
+        addressLocality: '保定市',
+        addressRegion: '河北省',
+        postalCode: university.postalCode,
+        addressCountry: 'CN',
+      },
+    },
+  ],
+}
+
 export default function Home() {
-  usePageTitle()
+  usePageTitle(undefined, HOME_SEO)
 
   return (
     <>

@@ -91,7 +91,6 @@ export default function Campus() {
                   type="button"
                   className="gallery-tile"
                   onClick={() => setLightboxIndex(index)}
-                  aria-label={`查看大图：${item.title}`}
                 >
                   <ResponsiveImage
                     src={item.src}
@@ -100,6 +99,7 @@ export default function Campus() {
                     sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 560px"
                   />
                   <span className="gallery-tile__caption">
+                    <span className="visually-hidden">查看大图：</span>
                     <strong>{item.title}</strong>
                     <span>{item.location}</span>
                   </span>

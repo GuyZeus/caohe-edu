@@ -4,6 +4,7 @@ import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { Logo } from '@/components/ui/Logo'
 import { university } from '@/data/school'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useLightDismiss } from '@/hooks/useLightDismiss'
 import { prefetchRoute } from '@/lib/routePrefetch'
 import type { SearchResult } from '@/lib/search'
@@ -48,6 +49,8 @@ export function Header() {
   const searchInputRef = useRef<HTMLInputElement>(null)
   useLightDismiss(drawerRef)
   useLightDismiss(searchRef)
+  useFocusTrap(drawerRef, drawerOpen)
+  useFocusTrap(searchRef, searchOpen)
 
   /* 打开 / 关闭移动端抽屉（原生 dialog） */
   useEffect(() => {
@@ -173,14 +176,15 @@ export function Header() {
 
       <div className="mainbar">
         <div className="container mainbar__inner">
-          <AppLink to="/" className="brand" aria-label="漕河大学首页">
+          <AppLink to="/" className="brand">
             <Logo size={46} title="" />
-            <span className="brand__text" aria-hidden="true">
+            <span className="brand__text">
               <span className="brand__name">{university.name}</span>
               <span className="brand__en" lang="en">
                 {university.nameEn}
               </span>
             </span>
+            <span className="visually-hidden">首页</span>
           </AppLink>
 
           <nav className="mainnav" aria-label="主导航">
@@ -290,7 +294,7 @@ export function Header() {
         onClose={closeSearch}
       >
         <search>
-          <form className="search-dialog__form" role="search" onSubmit={handleSearchSubmit}>
+          <form className="search-dialog__form" onSubmit={handleSearchSubmit}>
             <div className="search-dialog__head">
               <h2 id="site-search-title" className="search-dialog__title">
                 搜索漕河大学
@@ -300,13 +304,16 @@ export function Header() {
               </button>
             </div>
             <div className="search-dialog__row">
+              <label htmlFor="site-search-input" className="visually-hidden">
+                搜索关键词
+              </label>
               <input
                 ref={searchInputRef}
+                id="site-search-input"
                 type="search"
                 name="q"
                 className="input"
                 placeholder="搜索新闻、学院、专业或课程…"
-                aria-label="搜索关键词"
                 autoComplete="off"
                 role="combobox"
                 aria-expanded={searchOpen && results.length > 0}
@@ -379,7 +386,7 @@ export function Header() {
               <p className="search-dialog__hint">统一检索新闻、学院、专业与课程，输入关键词后可用方向键选择结果。</p>
             )}
 
-            <footer className="search-dialog__foot" aria-label="键盘操作提示">
+            <div className="search-dialog__foot" role="note" aria-label="键盘操作提示">
               <span>
                 <kbd>↑</kbd>
                 <kbd>↓</kbd> 选择
@@ -393,7 +400,7 @@ export function Header() {
               {query.trim() && results.length > 0 ? (
                 <span className="search-dialog__count">共 {results.length} 条结果</span>
               ) : null}
-            </footer>
+            </div>
           </form>
         </search>
       </dialog>
