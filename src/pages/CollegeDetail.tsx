@@ -1,0 +1,160 @@
+import { useParams } from 'react-router-dom'
+import { AppLink } from '@/components/ui/AppLink'
+import { Icon } from '@/components/ui/Icon'
+import { NewsCard } from '@/components/ui/NewsCard'
+import { PageHero } from '@/components/ui/PageHero'
+import { SectionHeader } from '@/components/ui/SectionHeader'
+import { getCollege } from '@/data/colleges'
+import { newsSorted } from '@/data/news'
+import { usePageTitle } from '@/hooks/usePageTitle'
+
+export default function CollegeDetail() {
+  const { slug } = useParams()
+  const college = getCollege(slug)
+  usePageTitle(college ? college.name : '未找到学院')
+
+  if (!college) {
+    return (
+      <section className="section">
+        <div className="container">
+          <div className="empty-state">
+            <Icon name="info" size={36} />
+            <strong>未找到该学院</strong>
+            <p>页面可能已调整，请返回院系设置查看全部学院。</p>
+            <AppLink to="/schools" className="btn btn--primary">
+              返回院系设置
+            </AppLink>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  const relatedNews = newsSorted.filter((item) => item.college === college.slug).slice(0, 3)
+
+  return (
+    <>
+      <PageHero
+        eyebrow={college.nameEn}
+        title={college.name}
+        desc={college.tagline}
+        image={college.image}
+        crumbs={[{ label: '首页', to: '/' }, { label: '院系设置', to: '/schools' }, { label: college.name }]}
+      >
+        <dl className="page-hero__facts">
+          <div>
+            <dt>学科门类</dt>
+            <dd>{college.category}</dd>
+          </div>
+          <div>
+            <dt>建院年份</dt>
+            <dd className="tnum">{college.founded} 年</dd>
+          </div>
+          <div>
+            <dt>本科专业</dt>
+            <dd className="tnum">{college.majors.length} 个</dd>
+          </div>
+          <div>
+            <dt>在校学生</dt>
+            <dd className="tnum">{college.students}</dd>
+          </div>
+        </dl>
+      </PageHero>
+
+      {/* 学院简介 */}
+      <section className="section college-overview" aria-labelledby="college-overview-title">
+        <div className="container college-overview__grid">
+          <div className="college-overview__text">
+            <p className="eyebrow">Overview</p>
+            <h2 id="college-overview-title">学院简介</h2>
+            <p className="college-overview__lead">{college.intro}</p>
+            <ul className="college-highlights">
+              {college.highlights.map((item) => (
+                <li key={item}>
+                  <Icon name="check" size={18} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="college-dean">
+              <span className="college-dean__avatar" aria-hidden="true">
+                {college.dean.slice(0, 1)}
+              </span>
+              <div>
+                <p className="college-dean__role">院长</p>
+                <p className="college-dean__name">{college.dean}</p>
+              </div>
+              <span className="tag tag--gold">专任教师 {college.faculty}</span>
+            </div>
+          </div>
+          <figure className="college-overview__figure">
+            <img src={college.image} alt={`${college.name}相关校园风光`} loading="lazy" decoding="async" width={1280} height={800} />
+            <figcaption>{college.name} · {college.tagline}</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* 本科专业 */}
+      <section className="section section--alt college-majors" aria-labelledby="college-majors-title">
+        <div className="container">
+          <SectionHeader
+            id="college-majors-title"
+            eyebrow="Undergraduate Programs"
+            title="本科专业"
+            desc={`${college.majors.length} 个本科专业，学制四年，授予相应学士学位。`}
+          />
+          <ul className="major-list">
+            {college.majors.map((major, index) => (
+              <li key={major.name} className="major-card reveal">
+                <div className="major-card__head">
+                  <span className="major-card__num tnum" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <h3>{major.name}</h3>
+                    <p className="major-card__meta">
+                      {major.years} 年制 · {major.degree}
+                    </p>
+                  </div>
+                </div>
+                <p className="major-card__intro">{major.intro}</p>
+                <div className="major-card__courses">
+                  <span className="major-card__courses-label">核心课程</span>
+                  <ul>
+                    {major.courses.map((course) => (
+                      <li key={course}>{course}</li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 学院动态 */}
+      {relatedNews.length > 0 ? (
+        <section className="section college-news" aria-labelledby="college-news-title">
+          <div className="container">
+            <SectionHeader
+              id="college-news-title"
+              eyebrow="News"
+              title="学院动态"
+              action={
+                <AppLink to="/news" className="text-link">
+                  进入新闻中心
+                  <Icon name="arrowRight" size={16} />
+                </AppLink>
+              }
+            />
+            <div className="news-grid news-grid--3">
+              {relatedNews.map((item) => (
+                <NewsCard key={item.id} item={item} showSummary headingLevel="h3" />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+    </>
+  )
+}

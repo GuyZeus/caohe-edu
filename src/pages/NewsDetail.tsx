@@ -1,0 +1,148 @@
+import { useParams } from 'react-router-dom'
+import { AppLink } from '@/components/ui/AppLink'
+import { Breadcrumb } from '@/components/ui/Breadcrumb'
+import { Icon } from '@/components/ui/Icon'
+import { ScrollProgress } from '@/components/ui/ScrollProgress'
+import { getCollege } from '@/data/colleges'
+import { formatNewsDate, getNews, newsSorted } from '@/data/news'
+import { usePageTitle } from '@/hooks/usePageTitle'
+import { formatDateDot } from '@/lib/format'
+
+export default function NewsDetail() {
+  const { id } = useParams()
+  const item = getNews(id)
+  usePageTitle(item ? item.title : '新闻未找到')
+
+  if (!item) {
+    return (
+      <section className="section">
+        <div className="container">
+          <div className="empty-state">
+            <Icon name="fileText" size={36} />
+            <strong>未找到这篇新闻</strong>
+            <p>它可能已被撤下，或链接地址有误。</p>
+            <AppLink to="/news" className="btn btn--primary">
+              返回新闻中心
+            </AppLink>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  const index = newsSorted.findIndex((n) => n.id === item.id)
+  const newer = index > 0 ? newsSorted[index - 1] : null
+  const older = index < newsSorted.length - 1 ? newsSorted[index + 1] : null
+  const college = item.college ? getCollege(item.college) : undefined
+  const related = newsSorted
+    .filter(
+      (n) =>
+        n.id !== item.id &&
+        (n.category === item.category || (item.college && n.college === item.college)),
+    )
+    .slice(0, 4)
+
+  return (
+    <>
+      <ScrollProgress />
+      <article className="news-article">
+        <header className="news-article__header on-dark">
+          <img className="news-article__bg" src={item.cover} alt="" fetchPriority="high" decoding="async" />
+          <div className="container news-article__header-inner">
+            <Breadcrumb
+              items={[
+                { label: '首页', to: '/' },
+                { label: '新闻中心', to: '/news' },
+                { label: item.category, to: `/news?cat=${encodeURIComponent(item.category)}` },
+                { label: item.title },
+              ]}
+            />
+            <p className="news-article__meta">
+              <span className="tag tag--gold">{item.category}</span>
+              <time dateTime={item.date}>{formatNewsDate(item.date)}</time>
+              <span>来源：{item.source}</span>
+            </p>
+            <h1 className="news-article__title">{item.title}</h1>
+            <p className="news-article__summary">{item.summary}</p>
+          </div>
+        </header>
+
+        <div className="container news-article__layout">
+          <div className="news-article__main">
+            <figure className="news-article__cover">
+              <img src={item.cover} alt={`${item.title} 配图`} width={1280} height={800} decoding="async" />
+              <figcaption>配图为 AI 生成的演示图片</figcaption>
+            </figure>
+
+            <div className="prose news-article__prose">
+              {item.body.map((paragraph) => (
+                <p key={paragraph.slice(0, 16)}>{paragraph}</p>
+              ))}
+            </div>
+
+            <div className="news-article__foot">
+              {college ? (
+                <AppLink to={`/schools/${college.slug}`} className="news-article__college">
+                  <span className="tag">相关学院</span>
+                  {college.name}
+                  <Icon name="chevronRight" size={16} />
+                </AppLink>
+              ) : (
+                <span />
+              )}
+              <AppLink to="/news" className="text-link">
+                <Icon name="chevronLeft" size={16} />
+                返回新闻中心
+              </AppLink>
+            </div>
+
+            <nav className="article-pager" aria-label="上一篇与下一篇">
+              {newer ? (
+                <AppLink to={`/news/${newer.id}`} className="article-pager__item">
+                  <span>上一篇</span>
+                  <strong>{newer.title}</strong>
+                </AppLink>
+              ) : (
+                <span className="article-pager__item article-pager__item--empty">
+                  <span>上一篇</span>
+                  <strong>已是最新一篇</strong>
+                </span>
+              )}
+              {older ? (
+                <AppLink to={`/news/${older.id}`} className="article-pager__item article-pager__item--next">
+                  <span>下一篇</span>
+                  <strong>{older.title}</strong>
+                </AppLink>
+              ) : (
+                <span className="article-pager__item article-pager__item--next article-pager__item--empty">
+                  <span>下一篇</span>
+                  <strong>已是最后一篇</strong>
+                </span>
+              )}
+            </nav>
+          </div>
+
+          <aside className="news-aside" aria-labelledby="news-aside-title">
+            <h2 id="news-aside-title" className="news-aside__title">
+              相关阅读
+            </h2>
+            <ul className="news-aside__list">
+              {related.map((n) => (
+                <li key={n.id}>
+                  <AppLink to={`/news/${n.id}`} className="news-aside__item">
+                    <img src={n.cover} alt="" loading="lazy" decoding="async" width={1280} height={800} />
+                    <span className="news-aside__text">
+                      <span className="tag">{n.category}</span>
+                      <strong>{n.title}</strong>
+                      <time dateTime={n.date}>{formatDateDot(n.date)}</time>
+                    </span>
+                  </AppLink>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </article>
+    </>
+  )
+}

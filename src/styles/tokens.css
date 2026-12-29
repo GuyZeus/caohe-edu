@@ -1,0 +1,122 @@
+/* ==========================================================================
+   漕河大学 · Design Tokens
+   色彩取自「漕河青」（深青蓝）、「鎏金」与纸白，标题使用宋体衬线栈。
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Palette · 漕河青 ---- */
+  --c-teal-950: #072832;
+  --c-teal-900: #0c3643;
+  --c-teal-800: #114a59;
+  --c-teal-700: #185f71;
+  --c-teal-600: #21788a;
+  --c-teal-500: #3292a4;
+  --c-teal-300: #8ec5ce;
+  --c-teal-200: #b8dde3;
+  --c-teal-100: #d8edf0;
+  --c-teal-50: #eef7f8;
+
+  /* ---- Palette · 鎏金 ---- */
+  --c-gold-700: #8f6b2e;
+  --c-gold-600: #ad8543;
+  --c-gold-500: #c7a05a;
+  --c-gold-400: #d8b878;
+  --c-gold-200: #ecd9b2;
+  --c-gold-100: #f6ebd5;
+
+  /* ---- Palette · 中性 ---- */
+  --c-paper: #f7f4ee;
+  --c-paper-2: #efeae0;
+  --c-paper-3: #e6dfd2;
+  --c-white: #ffffff;
+  --c-ink: #15242c;
+  --c-ink-2: #3a4d57;
+  --c-ink-3: #5d6f77;
+  --c-ink-4: #8595a0;
+  --c-line: #dde3e0;
+  --c-line-2: #c8d3cf;
+  --c-success: #1c7a54;
+  --c-success-bg: #e5f4ec;
+  --c-danger: #ad382e;
+  --c-danger-bg: #fbebe8;
+  --c-warn: #9a6413;
+  --c-warn-bg: #fdf2dc;
+
+  /* ---- Semantic tokens ---- */
+  --color-bg: var(--c-paper);
+  --color-bg-alt: var(--c-paper-2);
+  --color-surface: var(--c-white);
+  --color-primary: var(--c-teal-800);
+  --color-primary-strong: var(--c-teal-950);
+  --color-primary-mid: var(--c-teal-700);
+  --color-primary-soft: var(--c-teal-100);
+  --color-primary-tint: var(--c-teal-50);
+  --color-accent: var(--c-gold-600);
+  --color-accent-bright: var(--c-gold-500);
+  --color-accent-soft: var(--c-gold-100);
+  --color-text: var(--c-ink);
+  --color-text-2: var(--c-ink-2);
+  --color-text-3: var(--c-ink-3);
+  --color-text-inverse: #f3f6f5;
+  --color-border: var(--c-line);
+  --color-border-strong: var(--c-line-2);
+
+  /* ---- Typography ---- */
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong", "SimSun", serif;
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB",
+    system-ui, -apple-system, sans-serif;
+  --font-latin: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
+  --text-3xl: clamp(1.9rem, 1.45rem + 1.9vw, 2.875rem);
+  --text-4xl: clamp(2.4rem, 1.6rem + 3.2vw, 4.25rem);
+  --text-hero: clamp(2.9rem, 1.7rem + 4.6vw, 5.75rem);
+
+  /* ---- Space ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  /* ---- Radius / shadow / motion ---- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgb(7 40 50 / 0.06);
+  --shadow-sm: 0 2px 6px rgb(7 40 50 / 0.06), 0 8px 20px rgb(7 40 50 / 0.05);
+  --shadow-md: 0 12px 32px rgb(7 40 50 / 0.1);
+  --shadow-lg: 0 28px 70px rgb(7 40 50 / 0.2);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ---- Layout ---- */
+  --container: 76rem;
+  --container-narrow: 48rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --header-h: 4.5rem;
+  --topbar-h: 2.25rem;
+
+  /* ---- z-index ---- */
+  --z-header: 40;
+  --z-toast: 80;
+}

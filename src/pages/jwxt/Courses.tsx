@@ -1,0 +1,422 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Icon } from '@/components/ui/Icon'
+import {
+  MAX_TERM_CREDITS,
+  courseCategories,
+  courseColleges,
+  courses,
+  initialSelectedCourseIds,
+  type Course,
+  type CourseCategory,
+} from '@/data/courses'
+import { useJwxt } from '@/hooks/useJwxt'
+import { usePageTitle } from '@/hooks/usePageTitle'
+import { cn, formatCredits } from '@/lib/format'
+import { courseScheduleText, evaluateCourse, formatNumber } from '@/lib/schedule'
+
+type QuickFilter = 'all' | 'available' | 'selected' | 'blocked'
+type SortKey = 'default' | 'credits' | 'seat'
+
+const QUICK_FILTERS: Array<{ value: QuickFilter; label: string }> = [
+  { value: 'all', label: '全部课程' },
+  { value: 'available', label: '可选' },
+  { value: 'selected', label: '已选' },
+  { value: 'blocked', label: '不可选' },
+]
+
+const SORT_OPTIONS: Array<{ value: SortKey; label: string }> = [
+  { value: 'default', label: '默认排序' },
+  { value: 'credits', label: '学分从高到低' },
+  { value: 'seat', label: '余量从多到少' },
+]
+
+const BLOCKED_LABEL: Record<string, string> = {
+  full: '名额已满',
+  conflict: '时间冲突',
+  credits: '超出学分上限',
+}
+
+export default function Courses() {
+  usePageTitle('选课中心 · 教务系统')
+  const { selectedCourses, selectedCredits, selectCourse, dropCourse } = useJwxt()
+
+  const [keyword, setKeyword] = useState('')
+  const [college, setCollege] = useState('全部')
+  const [category, setCategory] = useState<'全部' | CourseCategory>('全部')
+  const [quick, setQuick] = useState<QuickFilter>('all')
+  const [sort, setSort] = useState<SortKey>('default')
+
+  const [dropTarget, setDropTarget] = useState<Course | null>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    dialog.setAttribute('closedby', 'any')
+    if (dropTarget && !dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal()
+      else dialog.setAttribute('open', '')
+    } else if (!dropTarget && dialog.open) {
+      dialog.close()
+    }
+  }, [dropTarget])
+
+  const evaluated = useMemo(
+    () => courses.map((course) => ({ course, evaluation: evaluateCourse(course, selectedCourses, MAX_TERM_CREDITS) })),
+    [selectedCourses],
+  )
+
+  const quickCounts = useMemo(() => {
+    const counts: Record<QuickFilter, number> = { all: evaluated.length, available: 0, selected: 0, blocked: 0 }
+    for (const { evaluation } of evaluated) {
+      if (evaluation.status === 'available') counts.available += 1
+      else if (evaluation.status === 'selected') counts.selected += 1
+      else counts.blocked += 1
+    }
+    return counts
+  }, [evaluated])
+
+  const hasFilter = keyword.trim() !== '' || college !== '全部' || category !== '全部' || quick !== 'all'
+
+  const resetFilters = () => {
+    setKeyword('')
+    setCollege('全部')
+    setCategory('全部')
+    setQuick('all')
+    setSort('default')
+  }
+
+  const filtered = useMemo(() => {
+    const kw = keyword.trim().toLowerCase()
+    const list = evaluated.filter(({ course, evaluation }) => {
+      if (college !== '全部' && course.college !== college) return false
+      if (category !== '全部' && course.category !== category) return false
+      if (quick === 'available' && evaluation.status !== 'available') return false
+      if (quick === 'selected' && evaluation.status !== 'selected') return false
+      if (quick === 'blocked' && !['full', 'conflict', 'credits'].includes(evaluation.status)) return false
+      if (!kw) return true
+      return [course.name, course.teacher, course.code, course.college, course.intro].some((text) =>
+        text.toLowerCase().includes(kw),
+      )
+    })
+    if (sort === 'credits') list.sort((a, b) => b.course.credits - a.course.credits)
+    if (sort === 'seat') {
+      list.sort((a, b) => b.course.capacity - b.course.enrolled - (a.course.capacity - a.course.enrolled))
+    }
+    return list
+  }, [category, college, evaluated, keyword, quick, sort])
+
+  const remainingCredits = Math.max(0, MAX_TERM_CREDITS - selectedCredits)
+
+  const handleConfirmDrop = () => {
+    if (!dropTarget) return
+    dropCourse(dropTarget.id)
+    setDropTarget(null)
+  }
+
+  return (
+    <>
+      <header className="jw-page-head">
+        <div>
+          <p className="eyebrow">Course Selection</p>
+          <h1>选课中心</h1>
+          <p className="jw-page-head__sub">
+            2026–2027 学年第一学期 · 预选阶段（截止 2027 年 1 月 8 日）· 退补选截止 1 月 15 日
+          </p>
+        </div>
+      </header>
+
+      <section className="jw-card jw-courses__bar" aria-label="本学期选课情况">
+        <div className="jw-courses__summary">
+          <p>
+            <strong className="tnum">
+              已选 {selectedCourses.length} 门 · {formatCredits(selectedCredits)} / {MAX_TERM_CREDITS} 学分
+            </strong>
+          </p>
+          <div
+            className="jw-meter jw-meter--gold"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={MAX_TERM_CREDITS}
+            aria-valuenow={selectedCredits}
+            aria-label="已选学分占学分上限比例"
+          >
+            <span style={{ inlineSize: `${Math.min(100, (selectedCredits / MAX_TERM_CREDITS) * 100)}%` }} />
+          </div>
+        </div>
+        <p className="jw-courses__remain">
+          {remainingCredits > 0 ? (
+            <>
+              还可选 <strong className="tnum">{formatNumber(remainingCredits)}</strong> 学分
+            </>
+          ) : (
+            '已达本学期学分上限'
+          )}
+        </p>
+      </section>
+
+      <div className="jw-filters">
+        <div className="field jw-filters__search">
+          <label className="field__label" htmlFor="course-search">
+            搜索课程
+          </label>
+          <input
+            id="course-search"
+            type="search"
+            className="input"
+            placeholder="课程名称、教师或课程代码"
+            autoComplete="off"
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+          />
+        </div>
+
+        <div className="field">
+          <label className="field__label" htmlFor="course-college">
+            开课单位
+          </label>
+          <select
+            id="course-college"
+            className="input"
+            value={college}
+            onChange={(event) => setCollege(event.target.value)}
+          >
+            <option value="全部">全部开课单位</option>
+            {courseColleges.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label className="field__label" htmlFor="course-category">
+            课程类别
+          </label>
+          <select
+            id="course-category"
+            className="input"
+            value={category}
+            onChange={(event) => setCategory(event.target.value as '全部' | CourseCategory)}
+          >
+            <option value="全部">全部类别</option>
+            {courseCategories.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label className="field__label" htmlFor="course-sort">
+            排序
+          </label>
+          <select id="course-sort" className="input" value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="filter-bar">
+        <div className="chip-row" role="group" aria-label="按选课状态筛选">
+          {QUICK_FILTERS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              className="chip"
+              aria-pressed={quick === item.value}
+              onClick={() => setQuick(item.value)}
+            >
+              {item.label}
+              <span className="chip__count tnum">{quickCounts[item.value]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="filter-bar__count" role="status" aria-live="polite">
+          共 <span className="tnum">{filtered.length}</span> 门课程
+          {hasFilter ? (
+            <button type="button" className="jw-text-link jw-text-link--inline" onClick={resetFilters}>
+              清除筛选
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="empty-state">
+          <Icon name="search" size={34} />
+          <strong>没有符合条件的课程</strong>
+          <p>换一个关键词或调整筛选条件后再试试。</p>
+          <button type="button" className="btn btn--primary btn--sm" onClick={resetFilters}>
+            重置筛选条件
+          </button>
+        </div>
+      ) : (
+        <ul className="jw-course-list">
+          {filtered.map(({ course, evaluation }) => {
+            const { status, note } = evaluation
+            const isSelected = status === 'selected'
+            const isInitial = initialSelectedCourseIds.includes(course.id)
+            const isRequiredSelected = isSelected && course.category === '必修'
+            const displayedEnrolled = Math.min(course.capacity, course.enrolled + (isSelected && !isInitial ? 1 : 0))
+            const percent = Math.min(100, Math.round((displayedEnrolled / course.capacity) * 100))
+            const isBlocked = status === 'full' || status === 'conflict' || status === 'credits'
+
+            return (
+              <li
+                key={course.id}
+                className={cn('jw-course', isSelected && 'is-selected', isBlocked && 'is-blocked')}
+              >
+                <div className="jw-course__main">
+                  <div className="jw-course__head">
+                    <span
+                      className={cn(
+                        'tag',
+                        course.category === '必修' && 'tag--ink',
+                        course.category === '限选' && 'tag--gold',
+                      )}
+                    >
+                      {course.category}
+                    </span>
+                    <h2 className="jw-course__name">{course.name}</h2>
+                    <span className="jw-course__code tnum">{course.code}</span>
+                    {isSelected ? (
+                      <span className="jw-course__state">
+                        <Icon name="check" size={13} />
+                        已选
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <p className="jw-course__intro">{course.intro}</p>
+
+                  <dl className="jw-course__meta">
+                    <div>
+                      <dt>
+                        <Icon name="user" size={14} />
+                        任课教师
+                      </dt>
+                      <dd>{course.teacher}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <Icon name="cap" size={14} />
+                        开课单位
+                      </dt>
+                      <dd>{course.college}</dd>
+                    </div>
+                    <div className="jw-course__meta-wide">
+                      <dt>
+                        <Icon name="clock" size={14} />
+                        上课时间
+                      </dt>
+                      <dd>{courseScheduleText(course)}</dd>
+                    </div>
+                    <div className="jw-course__meta-wide">
+                      <dt>
+                        <Icon name="mapPin" size={14} />
+                        上课地点
+                      </dt>
+                      <dd>{[...new Set(course.slots.map((slot) => slot.location))].join(' / ')}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="jw-course__side">
+                  <div className="jw-course__credits">
+                    <strong className="tnum">{formatCredits(course.credits)}</strong>
+                    <span>学分</span>
+                    <small>{course.hours} 学时</small>
+                  </div>
+
+                  <div className="jw-course__cap">
+                    <div className="jw-course__cap-text">
+                      <span className="tnum">
+                        已选 {displayedEnrolled} / {course.capacity}
+                      </span>
+                      <span className="tnum">{percent}%</span>
+                    </div>
+                    <div className="jw-meter" aria-hidden="true">
+                      <span style={{ inlineSize: `${percent}%` }} />
+                    </div>
+                  </div>
+
+                  <div className="jw-course__action">
+                    {isSelected ? (
+                      isRequiredSelected ? (
+                        <button type="button" className="btn btn--outline btn--sm" disabled>
+                          必修课程 · 不可退选
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn--danger-ghost btn--sm"
+                          onClick={() => setDropTarget(course)}
+                        >
+                          退选
+                        </button>
+                      )
+                    ) : status === 'available' ? (
+                      <button
+                        type="button"
+                        className="btn btn--primary btn--sm"
+                        onClick={() => selectCourse(course.id)}
+                      >
+                        选课
+                      </button>
+                    ) : (
+                      <button type="button" className="btn btn--outline btn--sm" disabled>
+                        {BLOCKED_LABEL[status] ?? '暂不可选'}
+                      </button>
+                    )}
+                    <p
+                      className={cn(
+                        'jw-course__note',
+                        isBlocked && 'jw-course__note--warn',
+                        isSelected && 'jw-course__note--ok',
+                      )}
+                    >
+                      {note}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <dialog
+        ref={dialogRef}
+        className="jw-dialog"
+        aria-labelledby="drop-dialog-title"
+        onClose={() => setDropTarget(null)}
+      >
+        {dropTarget ? (
+          <div className="jw-dialog__body">
+            <h2 className="jw-dialog__title" id="drop-dialog-title">
+              确认退选课程？
+            </h2>
+            <p className="jw-dialog__desc">
+              确定退选《{dropTarget.name}》（{formatCredits(dropTarget.credits)} 学分）吗？退选后名额将立即释放，在选课截止前仍可重新选回。
+            </p>
+          </div>
+        ) : null}
+        <div className="jw-dialog__actions">
+          <button type="button" className="btn btn--outline" onClick={() => setDropTarget(null)}>
+            再想想
+          </button>
+          <button type="button" className="btn btn--primary" onClick={handleConfirmDrop}>
+            确认退选
+          </button>
+        </div>
+      </dialog>
+    </>
+  )
+}
