@@ -106,9 +106,9 @@ npm run optimize:images # 由 src/assets/images/*.jpg 重新生成 optimized/*.w
 
 ## 质量保障
 
-- **单元测试**：`src/lib/*.test.ts`、`src/data/{exams,student}.test.ts` 与 `src/context/JwxtProvider.test.tsx` 覆盖绩点换算、排课冲突 / 学分上限 / 满员校验、格式化、本地存储自愈与多账号隔离、全局搜索、课表 `.ics` 导出、成绩分析、主题存储、考试安排、选课轮次与候补、培养方案进度、新闻目录、选科匹配、学院扩展数据、SEO 构建与教务状态流转，共 16 个测试文件 150 条用例（Stmts 99.53% / Lines 99.80% / Funcs 99.46% / Branches 96.81%）。
+- **单元测试**：`src/lib/*.test.ts`、`src/data/{exams,student}.test.ts` 与 `src/context/JwxtProvider.test.tsx` 覆盖绩点换算、排课冲突 / 学分上限 / 满员校验、格式化、本地存储自愈与多账号隔离、全局搜索、课表 `.ics` 导出、成绩分析、主题存储、考试安排、选课轮次与候补、培养方案进度、新闻目录、选科匹配、学院扩展数据、SEO 构建与教务状态流转，共 16 个测试文件 151 条用例（Stmts 99.53% / Lines 99.80% / Funcs 99.46% / Branches 96.84%）。
 - **E2E**：`e2e/` 共 27 条用例：5 条官网 / 教务主链路、1 条移动端抽屉导航、2 条质量用例（Q3 多尺寸 WebP + JPG 回退、Q4 路由预取不重复请求）、5 条阶段二体验用例、6 条阶段二收官用例，以及 8 条上线增强用例——`seo.spec.ts` 校验全部预渲染 HTML / sitemap / robots / manifest 与 SPA head 同步，`pwa.spec.ts` 校验 Service Worker 预缓存、离线重载已访问页面与离线回退外壳，`a11y.spec.ts` 用 axe 审计亮暗主题 34 个页面 / 弹层状态并验证 skip link、路由焦点、灯箱与退选弹窗键盘闭环；`playwright.config.ts` 自动执行 `build + preview`。
-- **性能守门**：`.github/workflows/lighthouse.yml` 在 PR、main 推送与手动触发时运行 `build → npm run budget → npm run lighthouse`，预算为 LCP < 2.5 s、CLS < 0.05、无障碍 ≥ 95、SEO ≥ 95（性能 / 最佳实践低于 90 给出警告）；Lighthouse 报告作为 artifact 保留 7 天。本地实测 Performance / Accessibility / Best Practices / SEO 均 100，LCP 583 ms、CLS 0、TBT 0 ms。
+- **性能守门**：`.github/workflows/lighthouse.yml` 在 PR、main 推送与手动触发时运行 `build → npm run budget → npm run lighthouse`，预算为 LCP < 2.5 s、CLS < 0.05、无障碍 ≥ 95、SEO ≥ 95（性能 / 最佳实践低于 90 给出警告）；Lighthouse 报告作为 artifact 保留 7 天。本地实测 Performance / Accessibility / Best Practices / SEO 均 100，LCP 581 ms、CLS 0、TBT 0 ms。
 - **CI**：`.github/workflows/ci.yml` 在 PR、非 main 分支 push 和手动触发时运行，`check` job 执行 lint → tsc → 单测覆盖率 → build（安装 Chromium 用于预渲染）→ `npm run budget`；`e2e` job 安装 chromium 跑 `npm run test:e2e`，失败时上传 Playwright 报告与 trace（保留 7 天）。
 - **部署守门**：`.github/workflows/deploy.yml` 只在 `main` 推送时运行，发布前同样执行 lint、单元测试、构建期预渲染与主 JS 预算检查，并注入 `VITE_BASE` / `VITE_SITE_URL`；PR 工作流只有 `contents: read` 权限。
 - **依赖更新**：`.github/dependabot.yml` 每周一 09:00（Asia/Shanghai）检查 npm 与 GitHub Actions，minor / patch 分组提 PR，忽略 major。
@@ -119,7 +119,7 @@ npm run optimize:images # 由 src/assets/images/*.jpg 重新生成 optimized/*.w
 
 仓库已配置自动部署：推送到 `main` 分支后，GitHub Actions 会依次执行 `npm ci → lint → 单元测试 → build（预渲染 33 页 + sitemap / robots / sw.js）→ 主 JS 预算 → 发布到 GitHub Pages`（见 `.github/workflows/deploy.yml`）。首次使用前请在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**（工作流中已带 `enablement: true`，通常会自动开启）。
 
-- **子路径适配**：GitHub Pages 项目页面的地址形如 `https://<user>.github.io/<repo>/`。工作流构建时通过 `VITE_BASE=/${{ github.event.repository.name }}/` 注入前缀，同时用 `VITE_SITE_URL=https://<owner>.github.io` 生成 canonical / sitemap / Open Graph 绝对地址；`vite.config.ts` 的 `base` 与 `src/router.tsx` 的路由 `basename` 会自动跟随。本地验证子路径构建：`$env:VITE_BASE='/caohe-edu/'; $env:VITE_SITE_URL='https://guyzeus.github.io'; npm run build`（Windows PowerShell），再用 `$env:VITE_BASE='/caohe-edu/'; npm run preview` 打开 `http://localhost:4173/caohe-edu/`。
+- **子路径适配**：GitHub Pages 项目页面的地址形如 `https://<user>.github.io/<repo>/`。工作流构建时通过 `VITE_BASE=/${{ github.event.repository.name }}/` 注入前缀，同时用 `VITE_SITE_URL=https://${{ github.repository_owner }}.github.io` 生成 canonical / sitemap / Open Graph 绝对地址（主机名会自动归一化为小写）；`vite.config.ts` 的 `base` 与 `src/router.tsx` 的路由 `basename` 会自动跟随。本地验证子路径构建：`$env:VITE_BASE='/caohe-edu/'; $env:VITE_SITE_URL='https://guyzeus.github.io'; npm run build`（Windows PowerShell），再用 `$env:VITE_BASE='/caohe-edu/'; npm run preview` 打开 `http://localhost:4173/caohe-edu/`。
 - **预渲染与深链接**：`scripts/postbuild.mjs` 会把 33 个公开路由（首页、概况、院系、9 个学院详情、招生、新闻、18 条新闻详情、校园生活）写成独立 HTML，并生成 `sitemap.xml`、`robots.txt`、`404.html` 与 `app-shell.html`；GitHub Pages 刷新 `/news/xxx` 等深层路由时可直接返回静态预渲染页，未匹配路径由 `404.html` 的应用外壳接管前端路由。部署到其他静态托管（Cloudflare Pages、Netlify、Vercel 等）时同样适用，若使用根路径或自定义域名则无需设置 `VITE_BASE`。
 - **PWA 与离线**：生产构建会在站点 base 下注册 `sw.js` 并预缓存 11 个应用外壳资源（入口 JS / 主 CSS / 图标 / manifest / `app-shell.html`）；已访问过的页面可离线重载，未访问路由在离线时由应用外壳兜底并显示「页面资源没有加载成功」提示。`robots.txt` 屏蔽当前 base 下的 `/jwxt/` 教务目录，不提交登录后的隐私页面。
 

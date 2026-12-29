@@ -1,5 +1,19 @@
 export const SITE_NAME = '漕河大学'
-export const SITE_ORIGIN = 'https://guyzeus.github.io'
+const DEFAULT_SITE_ORIGIN = 'https://guyzeus.github.io'
+
+/** 归一化站点源（协议 + 小写主机名），忽略末尾斜杠与路径；未配置时回退到默认 Pages 域名 */
+export function normalizeOrigin(raw?: string): string {
+  const value = (raw ?? '').trim()
+  if (!value) return DEFAULT_SITE_ORIGIN
+  try {
+    return new URL(value).origin
+  } catch {
+    return value.replace(/\/+$/, '')
+  }
+}
+
+const envSiteOrigin = typeof import.meta.env === 'undefined' ? undefined : import.meta.env.VITE_SITE_URL
+export const SITE_ORIGIN = normalizeOrigin(envSiteOrigin)
 export const DEFAULT_TITLE = '漕河大学 · 上善若水 厚德致远'
 export const DEFAULT_DESCRIPTION =
   '漕河大学官方网站（前端演示项目）：坐落于漕河之滨，以工学为主、多学科协调发展，设有 9 个学院、52 个本科专业。含学校概况、院系设置、招生就业、新闻中心、校园生活与演示版教务系统。'

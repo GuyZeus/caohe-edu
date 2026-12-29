@@ -14,6 +14,7 @@ import {
   getRoutePath,
   getSiteUrl,
   normalizeBase,
+  normalizeOrigin,
 } from './seo'
 
 describe('normalizeBase / getBasePath', () => {
@@ -25,6 +26,16 @@ describe('normalizeBase / getBasePath', () => {
     expect(normalizeBase('caohe-edu')).toBe('/caohe-edu/')
     expect(normalizeBase('/caohe-edu')).toBe('/caohe-edu/')
     expect(normalizeBase('/caohe-edu/')).toBe('/caohe-edu/')
+  })
+})
+
+describe('normalizeOrigin', () => {
+  it('统一小写主机名并去掉末尾斜杠与路径，空值与非法地址有兜底', () => {
+    expect(normalizeOrigin()).toBe('https://guyzeus.github.io')
+    expect(normalizeOrigin('  ')).toBe('https://guyzeus.github.io')
+    expect(normalizeOrigin('https://GuyZeus.github.io/')).toBe('https://guyzeus.github.io')
+    expect(normalizeOrigin('https://Example.com/sub/')).toBe('https://example.com')
+    expect(normalizeOrigin('not a url/')).toBe('not a url')
   })
 })
 

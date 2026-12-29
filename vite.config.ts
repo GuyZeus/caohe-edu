@@ -14,10 +14,20 @@ function resolveBase(raw: string | undefined): string {
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`
 }
 
+/** 站点源：归一化为小写主机名并去掉末尾斜杠，未配置时回退到默认 Pages 域名 */
+function resolveOrigin(): string {
+  const value = (process.env.VITE_SITE_URL ?? '').trim()
+  if (!value) return 'https://guyzeus.github.io'
+  try {
+    return new URL(value).origin
+  } catch {
+    return value.replace(/\/+$/, '')
+  }
+}
+
 /** 站点绝对地址（含部署 base），用于 canonical / Open Graph / JSON-LD */
 function resolveSiteUrl(base: string): string {
-  const origin = (process.env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '') || 'https://guyzeus.github.io'
-  return `${origin}${base}`
+  return `${resolveOrigin()}${base}`
 }
 
 /** 把 index.html 中的 __SITE_URL__ 替换为当前构建的站点地址 */

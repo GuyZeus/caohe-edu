@@ -13,8 +13,8 @@
 | 代码规模 | TypeScript / TSX 业务代码、测试、E2E 与构建脚本约 12,000 行（oxlint 扫描 106 个文件）；CSS 6 个文件（手写设计系统，无 UI 框架） |
 | 数据 | 全部 `src/data/*.ts` 静态数据：9 学院、52 专业、18 条新闻、31 门课程、3 个演示账号（共 80 条成绩）与考试排期；教务状态存 `localStorage`，读取时校验并自愈；主题偏好存独立键 |
 | 图片与分享资产 | 13 张 JPG + 39 张 WebP（480 / 960 / 1280 或 1600 三档）全站 `<picture>` 输出；新增 1200×630 `public/og-image.jpg` 与 192 / 512 / maskable 512 / apple-touch 图标 |
-| 构建产物 | 主 JS 435.23 kB（Vite gzip 144.50 kB；`npm run budget` 按 1024 计 139.98 KiB ≤ 150 KB 预算；`VITE_BASE=/caohe-edu/` 140.08 KiB）；CSS 120.02 kB（gzip 21.01 kB）；33 个预渲染 HTML；`sitemap.xml` 33 条 URL；`robots.txt`；`sw.js` 预缓存 11 个应用外壳资源 |
-| 质量 | `npm run lint` 0 错误 0 警告（106 个文件）；`tsc` 严格模式通过；Vitest 16 个测试文件 150 条用例（Stmts 99.53% / Lines 99.80% / Funcs 99.46% / Branches 96.81%）；Playwright 27 条 E2E（含亮暗主题 34 个页面/弹层状态 axe 审计 0 违规、键盘焦点闭环、SEO 预渲染与 PWA 离线用例）；Lighthouse 性能 / 无障碍 / 最佳实践 / SEO 均 100（LCP 583 ms、CLS 0、TBT 0 ms）；CI、Lighthouse CI 与 Dependabot 已配置 |
+| 构建产物 | 主 JS 435.23 kB（Vite gzip 144.50 kB；`npm run budget` 按 1024 计 139.98 KiB ≤ 150 KB 预算；`VITE_BASE=/caohe-edu/` 140.11 KiB）；CSS 120.02 kB（gzip 21.01 kB）；33 个预渲染 HTML；`sitemap.xml` 33 条 URL；`robots.txt`；`sw.js` 预缓存 11 个应用外壳资源 |
+| 质量 | `npm run lint` 0 错误 0 警告（106 个文件）；`tsc` 严格模式通过；Vitest 16 个测试文件 151 条用例（Stmts 99.53% / Lines 99.80% / Funcs 99.46% / Branches 96.84%）；Playwright 27 条 E2E（含亮暗主题 34 个页面/弹层状态 axe 审计 0 违规、键盘焦点闭环、SEO 预渲染与 PWA 离线用例）；Lighthouse 性能 / 无障碍 / 最佳实践 / SEO 均 100（LCP 581 ms、CLS 0、TBT 0 ms）；CI、Lighthouse CI 与 Dependabot 已配置 |
 | 可访问性 | 已有 skip link、语义化课表 `<table>`、原生 `<dialog>`（含 `overscroll-behavior: contain` 与打开时锁定滚动）、`aria-live` 提示、`prefers-reduced-motion` 降级；`useFocusTrap` 补强原生弹层的 Tab / Shift+Tab 焦点循环；axe 自动化审计覆盖官网 + 教务 + 灯箱 + 404 的亮暗主题共 34 个状态且 0 违规 |
 
 ## 2. 已完成：阶段一 Top 5（2026-12-29）
@@ -90,19 +90,19 @@
 
 | 编号 | 结果 | 验证情况 |
 | --- | --- | --- |
-| D2 SEO 与分享 | 新增 `src/lib/seo.ts`（纯函数 `buildSeo` / `applySeo` / `canonicalUrl` / `absoluteAssetUrl` / `getRoutePath`，默认与自定义 OG / Twitter / JSON-LD），`usePageTitle` 改为路由感知；`index.html` 补静态 SEO、Open Graph、JSON-LD 与 manifest 链接；Home / CollegeDetail / NewsDetail 输出页面级 `WebSite` / `CollegeOrUniversity` / `NewsArticle` + `BreadcrumbList`；`scripts/postbuild.mjs` 用 Playwright 在构建期预渲染 33 个公开路由独立 HTML，生成 `sitemap.xml`（33 条 URL）与 `robots.txt`（按部署 base 屏蔽 `jwxt/`）；新增 1200×630 `public/og-image.jpg` | 单测 `seo.test.ts` 12 条；E2E `seo.spec.ts` 2 条：遍历 sitemap 全部 URL 校验预渲染 HTML、canonical、OG、JSON-LD、robots、manifest 与分享图；验证 SPA 路由切换时标题 / canonical / `og:type` / `article:*` / JSON-LD 同步更新且旧标签清理；`VITE_BASE=/caohe-edu/` 构建核验绝对地址带 `caohe-edu` 前缀 |
+| D2 SEO 与分享 | 新增 `src/lib/seo.ts`（纯函数 `buildSeo` / `applySeo` / `canonicalUrl` / `absoluteAssetUrl` / `getRoutePath`，默认与自定义 OG / Twitter / JSON-LD），`usePageTitle` 改为路由感知；`index.html` 补静态 SEO、Open Graph、JSON-LD 与 manifest 链接；Home / CollegeDetail / NewsDetail 输出页面级 `WebSite` / `CollegeOrUniversity` / `NewsArticle` + `BreadcrumbList`；`scripts/postbuild.mjs` 用 Playwright 在构建期预渲染 33 个公开路由独立 HTML，生成 `sitemap.xml`（33 条 URL）与 `robots.txt`（按部署 base 屏蔽 `jwxt/`）；新增 1200×630 `public/og-image.jpg` | 单测 `seo.test.ts` 13 条；E2E `seo.spec.ts` 2 条：遍历 sitemap 全部 URL 校验预渲染 HTML、canonical、OG、JSON-LD、robots、manifest 与分享图；验证 SPA 路由切换时标题 / canonical / `og:type` / `article:*` / JSON-LD 同步更新且旧标签清理；`VITE_SITE_URL` 经 `new URL().origin` 归一化主机名大小写（GitHub 上下文 `github.repository_owner` 含大写时仍生成小写 canonical）；`VITE_BASE=/caohe-edu/` 构建核验绝对地址带 `caohe-edu` 前缀 |
 | D3 PWA | 新增 `public/manifest.webmanifest`、`public/icons/*`（192 / 512 / maskable 512 / apple-touch）与 `scripts/generate-pwa-assets.mjs`；新增 `src/lib/pwa.ts` 在生产环境按 `BASE_URL` 注册 `sw.js`；`postbuild` 生成带版本号缓存名的 `sw.js`：预缓存 11 个应用外壳资源（入口 JS / 主 CSS / 图标 / manifest / `app-shell.html`），懒加载路由 chunk 首次访问时按需运行时缓存，页面请求网络优先、离线回退已访问页面或应用外壳 | E2E `pwa.spec.ts` 3 条：Manifest 链接与 Service Worker 激活、预缓存清单（不含懒加载 chunk）、受控页面重载；离线重载已访问新闻详情并客户端返回首页；离线访问未访问路由时回退应用外壳并显示根错误边界友好提示 |
-| D6 性能守门 | 新增 `lighthouserc.json`（桌面 preset，预算 LCP < 2.5 s、CLS < 0.05、无障碍 ≥ 95、SEO ≥ 95、性能 / 最佳实践警告阈值 90）、`scripts/preview-server.mjs`（供 LHCI 探测的 Vite preview 包装）与 `.github/workflows/lighthouse.yml`（PR / main / 手动触发）；新增 `scripts/check-budget.mjs`（`npm run budget`，主 JS gzip ≤ 150 KB），接入 `ci.yml`、`deploy.yml` 与 Lighthouse workflow；CI 的 build 步骤补充安装 Playwright Chromium 以支持预渲染 | 本地 `npm run budget` 通过（139.98 KiB）；`npm run lighthouse` 全部断言通过，报告显示 Performance / Accessibility / Best Practices / SEO 均 100，LCP 583 ms、CLS 0、TBT 0 ms；`VITE_BASE=/caohe-edu/` 构建预算 140.08 KiB 通过 |
+| D6 性能守门 | 新增 `lighthouserc.json`（桌面 preset，预算 LCP < 2.5 s、CLS < 0.05、无障碍 ≥ 95、SEO ≥ 95、性能 / 最佳实践警告阈值 90；`chromeFlags` 使用空格分隔字符串 `--no-sandbox --disable-dev-shm-usage` 以兼容 Linux Chromium 沙箱）、`scripts/preview-server.mjs`（供 LHCI 探测的 Vite preview 包装）与 `.github/workflows/lighthouse.yml`（PR / main / 手动触发）；新增 `scripts/check-budget.mjs`（`npm run budget`，主 JS gzip ≤ 150 KB），接入 `ci.yml`、`deploy.yml` 与 Lighthouse workflow；CI 的 build 步骤补充安装 Playwright Chromium 以支持预渲染 | 本地 `npm run budget` 通过（139.98 KiB）；`npm run lighthouse` 全部断言通过，报告显示 Performance / Accessibility / Best Practices / SEO 均 100，LCP 581 ms、CLS 0、TBT 0 ms；`VITE_BASE=/caohe-edu/` 构建预算 140.11 KiB 通过 |
 | W5 无障碍补全 | 引入 `@axe-core/playwright` 并接入 E2E；修复 axe 发现的对比度（`--c-gold-700` / `--c-warn` 调整、chip 计数、学院卡片编号、404 装饰码、教务成绩趋势 / 课表文字等）、`label-content-name-mismatch`（品牌链接、校园画廊按钮、演示账号按钮）、`heading-order`（研究生招生卡片）与 `scrollable-region-focusable`（周课表横向滚动区）；原生 `<dialog>` 增加滚动锁定与 `overscroll-behavior: contain`；新增 `useFocusTrap` 补强 Chromium 下首元素 Shift+Tab 逃逸问题，覆盖灯箱、搜索弹窗、移动端抽屉与退选确认弹窗 | E2E `a11y.spec.ts` 3 条：亮色 / 深色主题各覆盖 8 个官网页面、校园灯箱、404、教务登录与 6 个教务页面（共 34 个页面 / 弹层状态）axe 0 违规；键盘闭环验证 skip link、路由切换焦点到一级标题、灯箱焦点陷阱 / 方向键 / Esc 归还焦点、退选弹窗默认聚焦「再想想」与 Esc 恢复焦点 |
 
 ### 阶段三上线增强验证汇总
 
 - `npm run lint`：0 错误 0 警告（106 个文件）。
 - `npx tsc -b`：通过。
-- `npm run test:coverage`：16 个测试文件 150 条用例全部通过；Stmts 99.53% / Lines 99.80% / Funcs 99.46% / Branches 96.81%，覆盖率统计范围已纳入 `seo.ts`。
-- `npm run build`：预渲染 33 个公开路由（6 静态 + 9 学院 + 18 新闻），生成 `sitemap.xml`（33 URL）、`robots.txt` 与 `sw.js`（11 个预缓存资源）；主 JS 435.23 kB（Vite gzip 144.50 kB；`npm run budget` 139.98 KiB ≤ 150 KB）；CSS 120.02 kB（gzip 21.01 kB）；`VITE_BASE=/caohe-edu/` 构建主 JS 预算 140.08 KiB。
+- `npm run test:coverage`：16 个测试文件 151 条用例全部通过；Stmts 99.53% / Lines 99.80% / Funcs 99.46% / Branches 96.84%，覆盖率统计范围已纳入 `seo.ts`。
+- `npm run build`：预渲染 33 个公开路由（6 静态 + 9 学院 + 18 新闻），生成 `sitemap.xml`（33 URL）、`robots.txt` 与 `sw.js`（11 个预缓存资源）；主 JS 435.23 kB（Vite gzip 144.50 kB；`npm run budget` 139.98 KiB ≤ 150 KB）；CSS 120.02 kB（gzip 21.01 kB）；`VITE_BASE=/caohe-edu/` 构建主 JS 预算 140.11 KiB。
 - `npx playwright test`：27 条全部通过（新增 `e2e/a11y.spec.ts` 3 条、`e2e/pwa.spec.ts` 3 条、`e2e/seo.spec.ts` 2 条）。
-- `npm run lighthouse`：Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100；LCP 583 ms（< 2.5 s）、CLS 0（< 0.05）、TBT 0 ms。
+- `npm run lighthouse`：Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100；LCP 581 ms（< 2.5 s）、CLS 0（< 0.05）、TBT 0 ms。
 
 ## 4. 阶段二：功能深化
 
@@ -172,6 +172,7 @@
 - **构建期预渲染依赖 Chromium**：`npm run build` 会执行 `scripts/postbuild.mjs`，用 Playwright 打开本地静态产物预渲染 33 个公开路由；本地首次构建前需 `npx playwright install chromium`，CI 的 `check` / `deploy` / `lighthouse` 均已安装 Chromium。
 - **包体积余量较小**：主 JS Vite 报告 435.23 kB（gzip 144.50 kB），`npm run budget` 以 1024 计 139.98 KiB，距 150 KB 预算约 5.5 kB（Vite 口径）/ 10 KiB（预算脚本口径）；CI 有硬守门，Lighthouse CI 另设 LCP / CLS / 无障碍 / SEO 预算。图表、搜索、动画优先手写 SVG / CSS / 原生 API；搜索索引已通过动态 `import()` 拆出主包；测试、Playwright、Lighthouse、sharp 严格放 devDependencies。
 - **PWA 缓存与发布**：`sw.js` 由 `postbuild.mjs` 生成，版本号由缓存清单哈希决定，每次构建自动滚动；预缓存只包含应用外壳（11 项），懒加载 chunk 首次访问后进入运行时缓存。若改动缓存策略，需同步更新 `e2e/pwa.spec.ts` 并注意已安装客户端可能短暂使用旧版本；不要手动修改 `dist/sw.js`。
+- **站点源大小写与 LHCI 配置**：`VITE_SITE_URL` 在 `vite.config.ts`、`postbuild.mjs` 与 `seo.ts` 三处都经 `new URL().origin` 归一化为小写主机名，避免 GitHub 上下文 `github.repository_owner` 含大写时预渲染 canonical 与运行时不一致；`lighthouserc.json` 的 `chromeFlags` 必须是空格分隔字符串（数组会被 LHCI 拼成逗号串，在 Linux runner 上因缺少 `--no-sandbox` 启动失败）；`seo.ts` 读取环境变量需用 `typeof import.meta.env === 'undefined'` 守卫，兼容 Playwright 直接导入模块。
 - **localStorage 兼容**：当前键包括 `caohe.jwxt.session.v1`、`caohe.jwxt.selected.v1` 与按学号隔离的 `caohe.jwxt.selected.v1.<学号>` / `caohe.jwxt.waitlist.v1.<学号>`、`caohe.jwxt.round.v1`、`caohe.theme.v1`（仅存 `light` / `dark`，跟随系统时删除）；默认账号继续双写 `caohe.jwxt.selected.v1` 以兼容 v1 数据，新增账号只读写自己的隔离键。
 - **CI 权限与成本**：PR 工作流只读（`contents: read`），不要给 PR 授予 `pages: write`；E2E 只跑 chromium；Dependabot 每周分组提 minor / patch，忽略 major，升级依赖后以 lint + 单测 + E2E 回归。
 - **图片优化回归**：修改或新增 JPG 后运行 `npm run optimize:images` 重新生成 WebP，并确认新图已纳入 `images.ts`；逐页检查首页、校园画廊（灯箱）、新闻详情、学院页的裁切与清晰度，确认 LCP 图仍带 `fetchpriority="high"`。
@@ -184,9 +185,9 @@
 - **2026-12-29 · 阶段三上线增强 4 项完成（M3 达成）**
   - D2：新增 `src/lib/seo.ts` 与路由感知 `usePageTitle`，首页 / 学院详情 / 新闻详情输出页面级 Open Graph、Twitter Card 与 JSON-LD；`scripts/postbuild.mjs` 在构建期预渲染 33 个公开路由独立 HTML 并生成 `sitemap.xml`、`robots.txt`；新增 1200×630 分享图。
   - D3：新增 manifest、192 / 512 / maskable 图标与 `src/lib/pwa.ts`；postbuild 生成版本化 `sw.js`，预缓存应用外壳，懒加载 chunk 按需缓存，离线可重载已访问页面并回退应用外壳。
-  - D6：新增 `lighthouserc.json`、`scripts/preview-server.mjs`、`scripts/check-budget.mjs` 与 `.github/workflows/lighthouse.yml`；`npm run budget` 与 Lighthouse 预算接入 CI 流程；本地 Lighthouse 四项 100（LCP 583 ms、CLS 0）。
+  - D6：新增 `lighthouserc.json`、`scripts/preview-server.mjs`、`scripts/check-budget.mjs` 与 `.github/workflows/lighthouse.yml`；`npm run budget` 与 Lighthouse 预算接入 CI 流程；本地 Lighthouse 四项 100（LCP 581 ms、CLS 0）。
   - W5：接入 `@axe-core/playwright`；修复对比度、标签名称不匹配、标题层级与可滚动区域可聚焦问题；新增 `useFocusTrap` 补强灯箱 / 搜索 / 抽屉 / 退选弹窗键盘焦点陷阱，并补齐 dialog 滚动锁定与键盘 E2E。
-  - 全套验证：`npm run lint` 0 错误 0 警告（106 个文件），`npx tsc -b` 通过，`npm run test:coverage` 16 个文件 150/150 通过（Stmts 99.53% / Branches 96.81% / Funcs 99.46% / Lines 99.80%），`npm run build` 预渲染 33 页且主 JS 预算通过，`npx playwright test` 27/27 通过，`npm run lighthouse` 全部断言通过。
+  - 全套验证：`npm run lint` 0 错误 0 警告（106 个文件），`npx tsc -b` 通过，`npm run test:coverage` 16 个文件 151/151 通过（Stmts 99.53% / Branches 96.84% / Funcs 99.46% / Lines 99.80%），`npm run build` 预渲染 33 页且主 JS 预算通过，`npx playwright test` 27/27 通过，`npm run lighthouse` 全部断言通过。
 - **2026-12-29 · 阶段二功能收官 6 项完成（M2 功能深化达成）**
   - W2：新增 `collegeExtras.ts`（9 个学院的就业方向 / 师资 / 科研数据）；学院详情专业卡片用原生 `<details>` 展开三栏详情，新增师资团队与科研平台区块。
   - W3：新增 `newsReading.ts`（长文段落目录）；新闻详情新增字号三态、复制链接（Clipboard API + 降级，演示提示）、段落锚点与右侧本文目录。

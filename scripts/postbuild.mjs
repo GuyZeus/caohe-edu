@@ -15,8 +15,18 @@ function normalizeBase(raw) {
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`
 }
 
+function normalizeOrigin(raw) {
+  const value = (raw ?? '').trim()
+  if (!value) return 'https://guyzeus.github.io'
+  try {
+    return new URL(value).origin
+  } catch {
+    return value.replace(/\/+$/, '')
+  }
+}
+
 const base = normalizeBase(process.env.VITE_BASE)
-const origin = (process.env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '') || 'https://guyzeus.github.io'
+const origin = normalizeOrigin(process.env.VITE_SITE_URL)
 const siteUrl = `${origin}${base}`
 const lastmod = new Date().toISOString().slice(0, 10)
 
