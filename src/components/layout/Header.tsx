@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { Logo } from '@/components/ui/Logo'
 import { university } from '@/data/school'
 import { useLightDismiss } from '@/hooks/useLightDismiss'
-import { useViewNavigate } from '@/lib/viewTransition'
 
 const NAV_ITEMS = [
   { label: '首页', to: '/' },
@@ -30,9 +29,14 @@ function isActive(pathname: string, to: string): boolean {
 
 export function Header() {
   const { pathname } = useLocation()
-  const viewNavigate = useViewNavigate()
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
+  const navigate = useNavigate()
+  /* 弹层开关与当前路径绑定：路由变化后自动视为关闭，无需 effect 重置 */
+  const [drawer, setDrawer] = useState({ path: pathname, open: false })
+  const [search, setSearch] = useState({ path: pathname, open: false })
+  const drawerOpen = drawer.path === pathname && drawer.open
+  const searchOpen = search.path === pathname && search.open
+  const setDrawerOpen = (open: boolean) => setDrawer({ path: pathname, open })
+  const setSearchOpen = (open: boolean) => setSearch({ path: pathname, open })
   const [query, setQuery] = useState('')
   const drawerRef = useRef<HTMLDialogElement>(null)
   const searchRef = useRef<HTMLDialogElement>(null)
@@ -61,19 +65,13 @@ export function Header() {
     if (!searchOpen && dialog.open) dialog.close()
   }, [searchOpen])
 
-  /* 路由变化后收起弹层 */
-  useEffect(() => {
-    setDrawerOpen(false)
-    setSearchOpen(false)
-  }, [pathname])
-
-  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+  const closeDrawer = () => setDrawerOpen(false)
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const q = query.trim()
-    setSearchOpen(false)
-    viewNavigate(q ? `/news?q=${encodeURIComponent(q)}` : '/news')
+    /* 模态弹窗内不使用视图过渡：弹层关闭与视图过渡叠加时浏览器会跳过过渡并中断导航 */
+    navigate(q ? `/news?q=${encodeURIComponent(q)}` : '/news')
   }
 
   return (
@@ -161,7 +159,7 @@ export function Header() {
         onClose={() => setDrawerOpen(false)}
       >
         <div className="drawer-head">
-          <AppLink to="/" className="brand" onClick={closeDrawer}>
+          <AppLink to="/" className="brand" onClick={closeDrawer} viewTransition={false}>
             <Logo size={40} title="" />
             <span className="brand__text">
               <span className="brand__name">{university.name}</span>
@@ -184,6 +182,7 @@ export function Header() {
                   className="drawer-link"
                   aria-current={isActive(pathname, item.to) ? 'page' : undefined}
                   onClick={closeDrawer}
+                  viewTransition={false}
                 >
                   {item.label}
                   <Icon name="chevronRight" size={18} />
@@ -194,7 +193,7 @@ export function Header() {
         </nav>
 
         <div className="drawer-foot">
-          <AppLink to="/jwxt" className="btn btn--primary btn--block" onClick={closeDrawer}>
+          <AppLink to="/jwxt" className="btn btn--primary btn--block" onClick={closeDrawer} viewTransition={false}>
             进入教务系统
           </AppLink>
           <p>

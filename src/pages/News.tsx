@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Icon } from '@/components/ui/Icon'
 import { NewsCard } from '@/components/ui/NewsCard'
@@ -20,16 +20,15 @@ export default function News() {
     : '全部'
   const query = searchParams.get('q') ?? ''
 
-  const [draft, setDraft] = useState(query)
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  /* URL 中的 q 变化时输入框草稿自动跟随（渲染期派生，无需 effect 重置） */
+  const [draftState, setDraftState] = useState({ source: query, value: query })
+  const draft = draftState.source === query ? draftState.value : query
+  const setDraft = (value: string) => setDraftState({ source: query, value })
 
-  useEffect(() => {
-    setDraft(query)
-  }, [query])
-
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE)
-  }, [activeCategory, query])
+  /* 筛选条件变化时「加载更多」的条数自动回到首页条数 */
+  const filterKey = `${activeCategory}\u0000${query}`
+  const [moreState, setMoreState] = useState({ key: filterKey, count: PAGE_SIZE })
+  const visibleCount = moreState.key === filterKey ? moreState.count : PAGE_SIZE
 
   const updateParams = (mutate: (next: URLSearchParams) => void) => {
     const next = new URLSearchParams(searchParams)
@@ -157,7 +156,7 @@ export default function News() {
                   <button
                     type="button"
                     className="btn btn--outline"
-                    onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                    onClick={() => setMoreState({ key: filterKey, count: visibleCount + PAGE_SIZE })}
                   >
                     加载更多（剩余 {remaining} 条）
                     <Icon name="chevronDown" size={16} />
