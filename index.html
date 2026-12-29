@@ -4,10 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#072832" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
       content="漕河大学官方网站（前端演示项目）：坐落于漕河之滨，以工学为主、多学科协调发展，设有 9 个学院、52 个本科专业。含学校概况、院系设置、招生就业、新闻中心、校园生活与演示版教务系统。"
     />
+    <script>
+      try {
+        var theme = localStorage.getItem('caohe.theme.v1')
+        if (theme === 'light' || theme === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', theme)
+        }
+      } catch (error) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>漕河大学 · 上善若水 厚德致远</title>
   </head>

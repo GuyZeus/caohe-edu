@@ -1,6 +1,7 @@
 import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { Logo } from '@/components/ui/Logo'
+import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher'
 import { colleges } from '@/data/colleges'
 import { university } from '@/data/school'
 
@@ -89,7 +90,10 @@ export function Footer() {
       </div>
 
       <div className="container footer-bottom">
-        <p>© 2026 漕河大学 · 保留所有权利</p>
+        <div className="footer-bottom__meta">
+          <p>© 2026 漕河大学 · 保留所有权利</p>
+          <ThemeSwitcher tone="dark" />
+        </div>
         <p className="footer-disclaimer">
           本站为前端演示项目：校名、人物、新闻、数据与图片均为虚构或 AI 生成，与任何真实机构无关。
         </p>

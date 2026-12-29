@@ -21,6 +21,7 @@ export const pageLoaders = {
   overview: () => import('@/pages/jwxt/Overview'),
   courses: () => import('@/pages/jwxt/Courses'),
   schedule: () => import('@/pages/jwxt/Schedule'),
+  exams: () => import('@/pages/jwxt/Exams'),
   grades: () => import('@/pages/jwxt/Grades'),
   profile: () => import('@/pages/jwxt/Profile'),
 } satisfies Record<string, PageLoader>
@@ -65,6 +66,8 @@ export function loaderForPath(pathname: string): PageLoader | null {
       return pageLoaders.courses
     case '/jwxt/schedule':
       return pageLoaders.schedule
+    case '/jwxt/exams':
+      return pageLoaders.exams
     case '/jwxt/grades':
       return pageLoaders.grades
     case '/jwxt/profile':

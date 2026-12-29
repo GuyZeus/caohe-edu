@@ -4,7 +4,14 @@ import { terms } from '@/data/courses'
 import { gpaRules, gradeRecords } from '@/data/grades'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn, formatCredits } from '@/lib/format'
+import { buildTermGpaSeries, compactTermLabel, scoreDistribution, summarizeCategoryCredits } from '@/lib/gradeAnalytics'
 import { formatGpa, scoreLevel, scoreToGradePoint, summarizeGrades } from '@/lib/gpa'
+
+const CHART = { width: 520, height: 210, left: 48, right: 18, top: 24, bottom: 44 }
+
+function formatTick(value: number): string {
+  return value.toFixed(2).replace(/\.?0+$/, '')
+}
 
 function scoreTone(score: number): string {
   if (score >= 90) return 'high'
@@ -26,8 +33,37 @@ export default function Grades() {
   )
   const summary = useMemo(() => summarizeGrades(records), [records])
 
+  const chronologicalTerms = useMemo(
+    () => [...gradedTerms].reverse().map(({ id, shortLabel }) => ({ id, shortLabel })),
+    [gradedTerms],
+  )
+  const trend = useMemo(() => buildTermGpaSeries(gradeRecords, chronologicalTerms), [chronologicalTerms])
+  const categories = useMemo(() => summarizeCategoryCredits(records), [records])
+  const distribution = useMemo(() => scoreDistribution(records), [records])
+  const maxBucket = Math.max(...distribution.map((bucket) => bucket.count), 0)
+
   const termShortLabel = (id: string) => terms.find((term) => term.id === id)?.shortLabel ?? id
   const selectedTerm = terms.find((term) => term.id === termId)
+
+  const minGpa = trend.length ? Math.min(...trend.map((point) => point.gpa)) : 0
+  const maxGpa = trend.length ? Math.max(...trend.map((point) => point.gpa)) : 4
+  const lower = Math.max(0, Math.floor((minGpa - 0.15) * 5) / 5)
+  const upper = Math.min(4, Math.ceil((maxGpa + 0.15) * 5) / 5)
+  const span = upper - lower || 1
+  const innerWidth = CHART.width - CHART.left - CHART.right
+  const innerHeight = CHART.height - CHART.top - CHART.bottom
+  const xAt = (index: number) =>
+    trend.length <= 1 ? CHART.left + innerWidth / 2 : CHART.left + (innerWidth * index) / (trend.length - 1)
+  const yAt = (gpa: number) => CHART.top + ((upper - gpa) / span) * innerHeight
+  const points = trend.map((point, index) => ({ ...point, x: xAt(index), y: yAt(point.gpa) }))
+  const ticks = Array.from({ length: 5 }, (_, index) => upper - (span * index) / 4)
+  const baselineY = CHART.top + innerHeight
+  const areaPath = points.length
+    ? `M ${points[0].x.toFixed(1)} ${baselineY} ${points
+        .map((point) => `L ${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
+        .join(' ')} L ${points[points.length - 1].x.toFixed(1)} ${baselineY} Z`
+    : ''
+  const linePoints = points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ')
 
   return (
     <>
@@ -104,6 +140,146 @@ export default function Grades() {
             <small>门</small>
           </p>
           <p className="jw-stat__foot">最高分 {Math.max(...records.map((record) => record.score))}</p>
+        </article>
+      </section>
+
+      <section className="jw-insights" aria-label="学习分析">
+        <article className="jw-card jw-insight jw-insight--trend">
+          <div className="jw-card__head">
+            <h2 className="jw-card__title">
+              <Icon name="chart" size={18} />
+              学期 GPA 趋势
+            </h2>
+            <span className="jw-card__meta">共 {trend.length} 个学期</span>
+          </div>
+          <div className="jw-card__body">
+            {points.length > 0 ? (
+              <figure className="jw-gpa-chart">
+                <svg
+                  viewBox={`0 0 ${CHART.width} ${CHART.height}`}
+                  role="img"
+                  aria-label={`学期 GPA 趋势：${points.map((point) => `${point.label} ${point.gpa.toFixed(2)}`).join('，')}`}
+                >
+                  {ticks.map((tick) => (
+                    <g key={tick}>
+                      <line
+                        className="jw-gpa-chart__grid"
+                        x1={CHART.left}
+                        x2={CHART.width - CHART.right}
+                        y1={yAt(tick)}
+                        y2={yAt(tick)}
+                      />
+                      <text className="jw-gpa-chart__tick" x={CHART.left - 10} y={yAt(tick) + 3.5} textAnchor="end">
+                        {formatTick(tick)}
+                      </text>
+                    </g>
+                  ))}
+                  <path className="jw-gpa-chart__area" d={areaPath} />
+                  <polyline className="jw-gpa-chart__line" points={linePoints} pathLength={1} />
+                  {points.map((point) => (
+                    <g key={point.termId}>
+                      <circle
+                        className={cn('jw-gpa-chart__dot', point.termId === termId && 'is-active')}
+                        cx={point.x}
+                        cy={point.y}
+                        r={point.termId === termId ? 6 : 4.5}
+                      />
+                      <text className="jw-gpa-chart__value" x={point.x} y={point.y - 12} textAnchor="middle">
+                        {point.gpa.toFixed(2)}
+                      </text>
+                      <text
+                        className="jw-gpa-chart__x"
+                        x={point.x}
+                        y={CHART.height - 16}
+                        textAnchor="middle"
+                      >
+                        {compactTermLabel(point.label)}
+                      </text>
+                    </g>
+                  ))}
+                </svg>
+                <figcaption>
+                  按学期计算的平均学分绩点；当前选中：{selectedTerm ? selectedTerm.shortLabel : '全部学期'}
+                </figcaption>
+              </figure>
+            ) : (
+              <p>暂无成绩数据</p>
+            )}
+            <ul className="jw-trend-legend" aria-label="各学期绩点与学分">
+              {trend.map((point) => (
+                <li key={point.termId} className={cn(point.termId === termId && 'is-active')}>
+                  <span>{compactTermLabel(point.label)}</span>
+                  <strong className="tnum">{point.gpa.toFixed(2)}</strong>
+                  <small>
+                    {formatCredits(point.credits)} 学分 · {point.courseCount} 门
+                  </small>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+
+        <article className="jw-card jw-insight">
+          <div className="jw-card__head">
+            <h2 className="jw-card__title">
+              <Icon name="grid" size={18} />
+              学分构成
+            </h2>
+            <span className="jw-card__meta">{formatCredits(summary.credits)} 学分</span>
+          </div>
+          <div className="jw-card__body">
+            <div className="jw-stackbar" aria-hidden="true">
+              {categories.map((item, index) => (
+                <span
+                  key={item.category}
+                  className={`jw-stackbar__seg jw-cat--${index}`}
+                  style={{ inlineSize: `${item.share}%` }}
+                />
+              ))}
+            </div>
+            <ul className="jw-cat-list" aria-label="学分构成明细">
+              {categories.map((item, index) => (
+                <li key={item.category}>
+                  <span className={`jw-cat-dot jw-cat--${index}`} aria-hidden="true" />
+                  <span className="jw-cat-list__name">{item.category}</span>
+                  <span className="jw-cat-list__meta">{item.count} 门</span>
+                  <strong className="tnum">{formatCredits(item.credits)} 学分</strong>
+                  <span className="jw-cat-list__share tnum">{item.share.toFixed(0)}%</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+
+        <article className="jw-card jw-insight">
+          <div className="jw-card__head">
+            <h2 className="jw-card__title">
+              <Icon name="award" size={18} />
+              成绩分布
+            </h2>
+            <span className="jw-card__meta">{summary.courseCount} 门课程</span>
+          </div>
+          <div className="jw-card__body">
+            <ul className="jw-dist" aria-label="成绩分布柱状图">
+              {distribution.map((bucket) => (
+                <li key={bucket.key}>
+                  <span className="jw-dist__count tnum">{bucket.count}</span>
+                  <span className="jw-dist__track" aria-hidden="true">
+                    <span
+                      className={`jw-dist__fill jw-dist__fill--${bucket.key}`}
+                      style={{ blockSize: maxBucket ? `${(bucket.count / maxBucket) * 100}%` : '0%' }}
+                    />
+                  </span>
+                  <span className="jw-dist__label">{bucket.label}</span>
+                  <span className="jw-dist__range">{bucket.range}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="jw-insight__note">
+              最高分 {Math.max(...records.map((record) => record.score))} 分 · 最低分{' '}
+              {Math.min(...records.map((record) => record.score))} 分
+            </p>
+          </div>
         </article>
       </section>
 

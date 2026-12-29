@@ -67,7 +67,7 @@
   }
 
   .mainbar {
-    background: rgb(255 255 255 / 0.94);
+    background: color-mix(in srgb, var(--color-surface) 94%, transparent);
     border-block-end: 1px solid var(--color-border);
     backdrop-filter: saturate(1.4) blur(14px);
   }
@@ -98,7 +98,7 @@
     font-size: 1.34rem;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: var(--c-teal-950);
+    color: var(--color-primary-strong);
   }
 
   .brand__en {
@@ -241,7 +241,7 @@
     gap: 1rem;
     padding: 1rem 1.1rem 1rem 1.25rem;
     border-block-end: 1px solid var(--color-border);
-    background: #fff;
+    background: var(--color-surface);
   }
 
   .drawer-nav {
@@ -289,7 +289,7 @@
     gap: 0.9rem;
     padding: 1.1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
     border-block-start: 1px solid var(--color-border);
-    background: #fff;
+    background: var(--color-surface);
     font-size: var(--text-xs);
     color: var(--color-text-3);
 
@@ -371,6 +371,138 @@
     color: var(--color-text-3);
   }
 
+  .search-dialog__status {
+    margin: 0;
+    padding: 0.75rem 0.25rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-3);
+  }
+
+  .search-dialog__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-3);
+  }
+
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-block-size: min(24rem, 42dvh);
+    margin-inline: -0.25rem;
+    padding-inline: 0.15rem;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .search-result {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    inline-size: 100%;
+    padding: 0.6rem 0.6rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    text-align: start;
+    transition: background-color 0.15s ease;
+
+    &:hover,
+    &[aria-selected="true"] {
+      background: var(--c-teal-50);
+    }
+
+    &[aria-selected="true"] {
+      box-shadow: inset 2px 0 0 var(--c-gold-500);
+
+      .search-result__kind {
+        background: var(--color-action-bg);
+        color: #fff;
+      }
+    }
+
+    > svg {
+      flex: none;
+      align-self: center;
+      color: var(--c-ink-4);
+    }
+  }
+
+  .search-result__kind {
+    flex: none;
+    margin-block-start: 0.15rem;
+    padding: 0.08rem 0.45rem;
+    border-radius: var(--radius-xs);
+    background: var(--c-teal-50);
+    color: var(--c-teal-800);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .search-result__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.08rem;
+    min-inline-size: 0;
+  }
+
+  .search-result__title {
+    font-size: var(--text-sm);
+    font-weight: 650;
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  .search-result__subtitle,
+  .search-result__meta {
+    overflow: hidden;
+    font-size: var(--text-xs);
+    line-height: 1.55;
+    color: var(--color-text-3);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .search-result__meta {
+    color: var(--color-text-2);
+  }
+
+  .search-dialog__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    font-size: var(--text-2xs);
+    color: var(--color-text-3);
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    kbd {
+      padding: 0 0.3rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: 4px;
+      background: var(--color-surface);
+      font-size: 0.65rem;
+      line-height: 1.55;
+      color: var(--color-text-3);
+    }
+  }
+
+  .search-dialog__count {
+    margin-inline-start: auto;
+  }
+
   /* ---------- Footer ---------- */
   .site-footer {
     position: relative;
@@ -417,7 +549,7 @@
     display: inline-flex;
     padding: 3px;
     border-radius: 50%;
-    background: var(--c-paper);
+    background: #f7f4ee;
   }
 
   .footer-about p {
@@ -490,6 +622,13 @@
     p {
       color: inherit;
     }
+  }
+
+  .footer-bottom__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.25rem;
   }
 
   .footer-disclaimer {

@@ -28,8 +28,8 @@ const TODOS: TodoItem[] = [
   {
     icon: 'fileText',
     title: '期末考试安排已公布',
-    meta: '考试周：2027 年 1 月 4 日 – 1 月 15 日',
-    to: '/news/final-exam-arrangement',
+    meta: '考试周：2027 年 1 月 4 日 – 1 月 15 日 · 查看考场与座位号',
+    to: '/jwxt/exams',
   },
   {
     icon: 'award',

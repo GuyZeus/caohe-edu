@@ -1,58 +1,74 @@
 /* ==========================================================================
    漕河大学 · Design Tokens
    色彩取自「漕河青」（深青蓝）、「鎏金」与纸白，标题使用宋体衬线栈。
+   使用 light-dark() 实现亮 / 暗 / 跟随系统三态主题，theme 由
+   <meta name="color-scheme">（见 index.html 与 src/lib/theme.ts）驱动。
    ========================================================================== */
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+
+  /* 手动指定亮 / 暗时，与 index.html 中的 color-scheme meta 保持同步 */
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
 
   /* ---- Palette · 漕河青 ---- */
+  /* 950 / 900 作为深色品牌背景固定不变；700–500 与 50–200 随主题自适应 */
   --c-teal-950: #072832;
   --c-teal-900: #0c3643;
-  --c-teal-800: #114a59;
-  --c-teal-700: #185f71;
-  --c-teal-600: #21788a;
-  --c-teal-500: #3292a4;
+  --brand-teal-800: #114a59;
+  --brand-teal-700: #185f71;
+  --c-teal-800: light-dark(#114a59, #8ec5ce);
+  --c-teal-700: light-dark(#185f71, #6ebcca);
+  --c-teal-600: light-dark(#21788a, #4fa9b8);
+  --c-teal-500: light-dark(#3292a4, #5bb9c8);
   --c-teal-300: #8ec5ce;
-  --c-teal-200: #b8dde3;
-  --c-teal-100: #d8edf0;
-  --c-teal-50: #eef7f8;
+  --c-teal-200: light-dark(#b8dde3, #285463);
+  --c-teal-100: light-dark(#d8edf0, #1a3d48);
+  --c-teal-50: light-dark(#eef7f8, #122c35);
 
   /* ---- Palette · 鎏金 ---- */
-  --c-gold-700: #8f6b2e;
-  --c-gold-600: #ad8543;
+  --c-gold-700: light-dark(#8f6b2e, #e2c285);
+  --c-gold-600: light-dark(#ad8543, #d8b878);
   --c-gold-500: #c7a05a;
   --c-gold-400: #d8b878;
   --c-gold-200: #ecd9b2;
-  --c-gold-100: #f6ebd5;
+  --c-gold-100: light-dark(#f6ebd5, #3b2f1c);
 
   /* ---- Palette · 中性 ---- */
-  --c-paper: #f7f4ee;
-  --c-paper-2: #efeae0;
-  --c-paper-3: #e6dfd2;
-  --c-white: #ffffff;
-  --c-ink: #15242c;
-  --c-ink-2: #3a4d57;
-  --c-ink-3: #5d6f77;
-  --c-ink-4: #8595a0;
-  --c-line: #dde3e0;
-  --c-line-2: #c8d3cf;
-  --c-success: #1c7a54;
-  --c-success-bg: #e5f4ec;
-  --c-danger: #ad382e;
-  --c-danger-bg: #fbebe8;
-  --c-warn: #9a6413;
-  --c-warn-bg: #fdf2dc;
+  --c-paper: light-dark(#f7f4ee, #0b161b);
+  --c-paper-2: light-dark(#efeae0, #101f25);
+  --c-paper-3: light-dark(#e6dfd2, #1a3039);
+  --c-white: light-dark(#ffffff, #14262e);
+  --c-ink: light-dark(#15242c, #edf5f6);
+  --c-ink-2: light-dark(#3a4d57, #c6d8dc);
+  --c-ink-3: light-dark(#5d6f77, #99b2b9);
+  --c-ink-4: light-dark(#8595a0, #7d99a2);
+  --c-line: light-dark(#dde3e0, #243d47);
+  --c-line-2: light-dark(#c8d3cf, #476a79);
+  --c-success: light-dark(#1c7a54, #6cd3a5);
+  --c-success-bg: light-dark(#e5f4ec, #173a2d);
+  --c-danger: light-dark(#ad382e, #ff9b90);
+  --c-danger-bg: light-dark(#fbebe8, #3a1f1d);
+  --c-warn: light-dark(#9a6413, #f0bd63);
+  --c-warn-bg: light-dark(#fdf2dc, #3b2c14);
 
   /* ---- Semantic tokens ---- */
   --color-bg: var(--c-paper);
   --color-bg-alt: var(--c-paper-2);
   --color-surface: var(--c-white);
   --color-primary: var(--c-teal-800);
-  --color-primary-strong: var(--c-teal-950);
+  --color-primary-strong: light-dark(#072832, #eaf5f7);
   --color-primary-mid: var(--c-teal-700);
   --color-primary-soft: var(--c-teal-100);
   --color-primary-tint: var(--c-teal-50);
+  --color-action-bg: light-dark(#114a59, #1d6475);
+  --color-action-bg-hover: light-dark(#185f71, #287e92);
   --color-accent: var(--c-gold-600);
   --color-accent-bright: var(--c-gold-500);
   --color-accent-soft: var(--c-gold-100);
@@ -62,6 +78,8 @@
   --color-text-inverse: #f3f6f5;
   --color-border: var(--c-line);
   --color-border-strong: var(--c-line-2);
+  --color-selection-bg: light-dark(#b8dde3, #245d6b);
+  --color-selection-text: light-dark(#072832, #f0fafb);
 
   /* ---- Typography ---- */
   --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STZhongsong", "SimSun", serif;
@@ -101,10 +119,11 @@
   --radius-xl: 32px;
   --radius-pill: 999px;
 
-  --shadow-xs: 0 1px 2px rgb(7 40 50 / 0.06);
-  --shadow-sm: 0 2px 6px rgb(7 40 50 / 0.06), 0 8px 20px rgb(7 40 50 / 0.05);
-  --shadow-md: 0 12px 32px rgb(7 40 50 / 0.1);
-  --shadow-lg: 0 28px 70px rgb(7 40 50 / 0.2);
+  --shadow-xs: 0 1px 2px light-dark(rgb(7 40 50 / 0.06), rgb(0 0 0 / 0.25));
+  --shadow-sm: 0 2px 6px light-dark(rgb(7 40 50 / 0.06), rgb(0 0 0 / 0.25)),
+    0 8px 20px light-dark(rgb(7 40 50 / 0.05), rgb(0 0 0 / 0.22));
+  --shadow-md: 0 12px 32px light-dark(rgb(7 40 50 / 0.1), rgb(0 0 0 / 0.35));
+  --shadow-lg: 0 28px 70px light-dark(rgb(7 40 50 / 0.2), rgb(0 0 0 / 0.5));
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);

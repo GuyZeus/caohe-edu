@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { Logo } from '@/components/ui/Logo'
 import { university } from '@/data/school'
 import { useLightDismiss } from '@/hooks/useLightDismiss'
+import { prefetchRoute } from '@/lib/routePrefetch'
+import type { SearchResult } from '@/lib/search'
 
 const NAV_ITEMS = [
   { label: '首页', to: '/' },
@@ -38,6 +40,9 @@ export function Header() {
   const setDrawerOpen = (open: boolean) => setDrawer({ path: pathname, open })
   const setSearchOpen = (open: boolean) => setSearch({ path: pathname, open })
   const [query, setQuery] = useState('')
+  const [activeState, setActiveState] = useState({ query: '', index: 0 })
+  const [searchApi, setSearchApi] = useState<typeof import('@/lib/search') | null>(null)
+  const [searchFailed, setSearchFailed] = useState(false)
   const drawerRef = useRef<HTMLDialogElement>(null)
   const searchRef = useRef<HTMLDialogElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -60,18 +65,90 @@ export function Header() {
     dialog.setAttribute('closedby', 'any')
     if (searchOpen && !dialog.open) {
       dialog.showModal()
-      requestAnimationFrame(() => searchInputRef.current?.focus())
+      requestAnimationFrame(() => {
+        searchInputRef.current?.focus()
+        searchInputRef.current?.select()
+      })
     }
     if (!searchOpen && dialog.open) dialog.close()
   }, [searchOpen])
 
+  /* 全局快捷键 Ctrl / ⌘ + K 打开搜索 */
+  useEffect(() => {
+    function handleGlobalKeyDown(event: globalThis.KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearch({ path: pathname, open: true })
+      }
+    }
+    window.addEventListener('keydown', handleGlobalKeyDown)
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown)
+  }, [pathname])
+
+  /* 搜索索引按需加载，避免把课程等数据打进首屏主包 */
+  useEffect(() => {
+    if (!searchOpen || searchApi || searchFailed) return
+    let cancelled = false
+    void import('@/lib/search')
+      .then((module) => {
+        if (!cancelled) setSearchApi(module)
+      })
+      .catch(() => {
+        if (!cancelled) setSearchFailed(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [searchOpen, searchApi, searchFailed])
+
+  const results = useMemo(() => (searchApi ? searchApi.searchSite(query) : []), [searchApi, query])
+  const activeIndex = results.length
+    ? Math.min(activeState.query === query ? activeState.index : 0, results.length - 1)
+    : -1
+  const activeResult = activeIndex >= 0 ? results[activeIndex] : null
+
   const closeDrawer = () => setDrawerOpen(false)
+  const closeSearch = () => {
+    setSearchOpen(false)
+    setQuery('')
+    setActiveState({ query: '', index: 0 })
+  }
+
+  const selectResult = (result: SearchResult) => {
+    closeSearch()
+    /* 模态弹窗内不使用视图过渡：弹层关闭与视图过渡叠加时浏览器会跳过过渡并中断导航 */
+    navigate(result.to)
+  }
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (activeResult) {
+      selectResult(activeResult)
+      return
+    }
     const q = query.trim()
-    /* 模态弹窗内不使用视图过渡：弹层关闭与视图过渡叠加时浏览器会跳过过渡并中断导航 */
+    closeSearch()
     navigate(q ? `/news?q=${encodeURIComponent(q)}` : '/news')
+  }
+
+  const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (results.length === 0) return
+      event.preventDefault()
+      const next =
+        event.key === 'ArrowDown'
+          ? activeIndex < 0
+            ? 0
+            : (activeIndex + 1) % results.length
+          : activeIndex <= 0
+            ? results.length - 1
+            : activeIndex - 1
+      setActiveState({ query, index: next })
+      void prefetchRoute(results[next].to)
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      closeSearch()
+    }
   }
 
   return (
@@ -128,6 +205,7 @@ export function Header() {
               className="icon-btn"
               aria-label="搜索网站内容"
               aria-haspopup="dialog"
+              title="搜索（Ctrl / ⌘ + K）"
               onClick={() => setSearchOpen(true)}
             >
               <Icon name="search" size={20} />
@@ -204,12 +282,12 @@ export function Header() {
         </div>
       </dialog>
 
-      {/* 站内搜索 */}
+      {/* 站内搜索：全局命令面板（新闻 / 学院 / 专业 / 课程） */}
       <dialog
         ref={searchRef}
         className="search-dialog"
         aria-labelledby="site-search-title"
-        onClose={() => setSearchOpen(false)}
+        onClose={closeSearch}
       >
         <search>
           <form className="search-dialog__form" role="search" onSubmit={handleSearchSubmit}>
@@ -217,7 +295,7 @@ export function Header() {
               <h2 id="site-search-title" className="search-dialog__title">
                 搜索漕河大学
               </h2>
-              <button type="button" className="icon-btn" aria-label="关闭搜索" onClick={() => setSearchOpen(false)}>
+              <button type="button" className="icon-btn" aria-label="关闭搜索" onClick={closeSearch}>
                 <Icon name="close" size={20} />
               </button>
             </div>
@@ -227,18 +305,95 @@ export function Header() {
                 type="search"
                 name="q"
                 className="input"
-                placeholder="输入关键词，如：招生、论坛、选课…"
+                placeholder="搜索新闻、学院、专业或课程…"
                 aria-label="搜索关键词"
                 autoComplete="off"
+                role="combobox"
+                aria-expanded={searchOpen && results.length > 0}
+                aria-controls="site-search-results"
+                aria-activedescendant={activeResult ? `site-search-option-${activeIndex}` : undefined}
+                aria-autocomplete="list"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={handleSearchKeyDown}
               />
               <button type="submit" className="btn btn--primary">
                 <Icon name="search" size={18} />
                 搜索
               </button>
             </div>
-            <p className="search-dialog__hint">将为你检索新闻中心的要闻、科研、校园文化与通知公告。</p>
+
+            {query.trim() ? (
+              <div className="search-dialog__results-wrap">
+                {!searchApi && !searchFailed ? (
+                  <p className="search-dialog__status">正在准备搜索索引…</p>
+                ) : searchFailed ? (
+                  <p className="search-dialog__status">搜索索引加载失败，按 Enter 可在新闻中心检索。</p>
+                ) : results.length > 0 ? (
+                  <ul id="site-search-results" className="search-results" role="listbox" aria-label="搜索结果">
+                    {results.map((result, index) => (
+                      <li key={result.id} role="presentation">
+                        <button
+                          type="button"
+                          id={`site-search-option-${index}`}
+                          role="option"
+                          aria-selected={index === activeIndex}
+                          tabIndex={-1}
+                          className="search-result"
+                          onMouseEnter={() => {
+                            setActiveState({ query, index })
+                            void prefetchRoute(result.to)
+                          }}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => selectResult(result)}
+                        >
+                          <span className="search-result__kind">{result.kindLabel}</span>
+                          <span className="search-result__body">
+                            <span className="search-result__title">{result.title}</span>
+                            <span className="search-result__subtitle">{result.subtitle}</span>
+                            <span className="search-result__meta">{result.meta}</span>
+                          </span>
+                          <Icon name="chevronRight" size={16} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="search-dialog__empty">
+                    <p>没有找到与「{query.trim()}」相关的内容。</p>
+                    <button
+                      type="button"
+                      className="btn btn--outline btn--sm"
+                      onClick={() => {
+                        const q = query.trim()
+                        closeSearch()
+                        navigate(`/news?q=${encodeURIComponent(q)}`)
+                      }}
+                    >
+                      在新闻中心搜索
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="search-dialog__hint">统一检索新闻、学院、专业与课程，输入关键词后可用方向键选择结果。</p>
+            )}
+
+            <footer className="search-dialog__foot" aria-label="键盘操作提示">
+              <span>
+                <kbd>↑</kbd>
+                <kbd>↓</kbd> 选择
+              </span>
+              <span>
+                <kbd>Enter</kbd> 打开
+              </span>
+              <span>
+                <kbd>Esc</kbd> 关闭
+              </span>
+              {query.trim() && results.length > 0 ? (
+                <span className="search-dialog__count">共 {results.length} 条结果</span>
+              ) : null}
+            </footer>
           </form>
         </search>
       </dialog>

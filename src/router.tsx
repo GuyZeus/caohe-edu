@@ -49,6 +49,7 @@ export const router = createBrowserRouter(
             { index: true, lazy: page(pageLoaders.overview) },
             { path: 'courses', lazy: page(pageLoaders.courses) },
             { path: 'schedule', lazy: page(pageLoaders.schedule) },
+            { path: 'exams', lazy: page(pageLoaders.exams) },
             { path: 'grades', lazy: page(pageLoaders.grades) },
             { path: 'profile', lazy: page(pageLoaders.profile) },
           ],

@@ -21,6 +21,11 @@ export default defineConfig({
         'src/lib/schedule.ts',
         'src/lib/format.ts',
         'src/lib/jwxtStorage.ts',
+        'src/lib/search.ts',
+        'src/lib/scheduleExport.ts',
+        'src/lib/gradeAnalytics.ts',
+        'src/lib/theme.ts',
+        'src/data/exams.ts',
         'src/context/JwxtProvider.tsx',
       ],
       thresholds: {

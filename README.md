@@ -18,6 +18,8 @@
 | 新闻中心 | `/news` | 分类筛选（`?cat=`）+ 关键词搜索（`?q=`）+ 加载更多 |
 | 新闻详情 | `/news/:id` | 阅读进度条、正文、相关阅读、上一篇/下一篇 |
 | 校园生活 | `/campus` | 学在 / 食在 / 住在 / 动在漕河、校历、新生指南、校园风光画廊（灯箱浏览，支持键盘 ← → / Esc） |
+| 全局搜索 | 任意页面（Ctrl / ⌘ + K） | 搜索弹窗统一检索新闻、学院、专业与课程，支持方向键选择、Enter 直达、Esc 关闭，结果悬停提前加载目标页面 |
+| 外观主题 | 页脚 / 教务侧栏 | 跟随系统 / 浅色 / 深色三态切换，偏好保存在浏览器本地，首屏内联脚本防止闪烁 |
 | 404 | 任意未匹配路径 | 友好的页面未找到提示与回首页入口 |
 
 ### 演示版教务系统（需登录，状态存于 localStorage）
@@ -27,8 +29,9 @@
 | 登录 | `/jwxt/login` | 学号 + 密码表单、显示/隐藏密码、错误提示、演示账号一键填入 |
 | 学业概览 | `/jwxt` | 问候语、GPA / 学分 / 本学期已选 / 专业排名统计、课表速览、待办与通知 |
 | 选课中心 | `/jwxt/courses` | 31 门课程，支持搜索、按开课单位 / 类别筛选、排序与快捷筛选；筛选条件同步到 URL（`?q=&college=&cat=&quick=&sort=`），刷新或分享链接均可保持；选课 / 退选弹窗确认、时间冲突、名额已满、学分上限（28 学分）校验 |
-| 我的课表 | `/jwxt/schedule` | 周次切换（全部 / 1–8 周 / 9–16 周）、周一至周五色块课表、已选课程一览 |
-| 成绩查询 | `/jwxt/grades` | 学期筛选、GPA / 加权均分 / 获得学分 / 修读门数统计、成绩明细与绩点换算说明 |
+| 我的课表 | `/jwxt/schedule` | 周次切换（全部 / 1–8 周 / 9–16 周）、周一至周五色块课表、已选课程一览；支持导出每周重复的 `.ics` 日历文件与 A4 横向打印 |
+| 考试安排 | `/jwxt/exams` | 考试周日程按日期分组，展示时间 / 考场 / 座位号；随选课结果同步更新，并链接考试通知与课表入口 |
+| 成绩查询 | `/jwxt/grades` | 学期筛选、GPA / 加权均分 / 获得学分 / 修读门数统计、学习分析（学期 GPA 折线图、学分构成、成绩分布）、成绩明细与绩点换算说明 |
 | 个人信息 | `/jwxt/profile` | 学籍信息、培养方案进度、账号说明、快捷入口 |
 
 **演示账号**
@@ -40,6 +43,7 @@
 
 - `caohe.jwxt.session.v1`（登录会话）
 - `caohe.jwxt.selected.v1`（已选课程）
+- `caohe.theme.v1`（主题偏好，仅存 `light` / `dark`；跟随系统时自动删除）
 
 ## 技术栈
 
@@ -60,7 +64,10 @@
 - 容器查询、`text-wrap: balance / pretty`、`content-visibility`、`fetchpriority="high"` 首屏图
 - 响应式图片：`<picture>` + `srcset` / `sizes` 输出 480 / 960 / 1280（hero 为 1600）三档 WebP，保留 JPG 回退并由组件自动写入宽高防 CLS
 - 路由预取：`AppLink` 在 hover / focus / touchstart 时预取目标页面 chunk，新闻卡片链接进入视口前 200px 自动预取，共享 loader 且不重复请求
-- 语义化表格课表、`aria-current` 导航、表单可访问性标注、`aria-live` 提示区域
+- 三态暗色模式：`<meta name="color-scheme">` + CSS `light-dark()` 驱动全站 token，首屏内联脚本防闪烁，页脚与教务侧栏可切换并持久化
+- 搜索命令面板：原生 `<dialog>` + ARIA combobox / listbox 键盘导航，搜索索引通过动态 `import()` 按需加载，不进入首屏主包
+- 课表导出与打印：RFC 5545 `.ics`（每周重复、UTF-8 行折叠）与 `@page` A4 横向打印样式；成绩可视化全部手写 SVG / CSS
+- 语义化表格课表、`aria-current` 导航、表单可访问性标注、`aria-live` 提示区域；动画尊重 `prefers-reduced-motion`
 
 ## 快速开始
 
@@ -80,8 +87,8 @@ npm run optimize:images # 由 src/assets/images/*.jpg 重新生成 optimized/*.w
 
 ## 质量保障
 
-- **单元测试**：`src/lib/*.test.ts` 与 `src/context/JwxtProvider.test.tsx` 覆盖绩点换算、排课冲突 / 学分上限 / 满员校验、格式化、本地存储自愈与教务登录选课状态流转，共 78 条用例。
-- **E2E 冒烟**：`e2e/` 包含桌面端 5 条主链路、1 条移动端抽屉导航，以及 2 条质量用例（Q3 多尺寸 WebP + JPG 回退、Q4 路由预取不重复请求）；`playwright.config.ts` 自动执行 `build + preview`。
+- **单元测试**：`src/lib/*.test.ts`、`src/data/exams.test.ts` 与 `src/context/JwxtProvider.test.tsx` 覆盖绩点换算、排课冲突 / 学分上限 / 满员校验、格式化、本地存储自愈、全局搜索、课表 `.ics` 导出、成绩分析、主题存储、考试安排与教务登录选课状态流转，共 107 条用例。
+- **E2E 冒烟**：`e2e/` 包含 5 条官网 / 教务主链路、1 条移动端抽屉导航、2 条质量用例（Q3 多尺寸 WebP + JPG 回退、Q4 路由预取不重复请求），以及 5 条阶段二体验用例（全局搜索、课表导出打印、成绩可视化、考试安排、三态主题）；`playwright.config.ts` 自动执行 `build + preview`。
 - **CI**：`.github/workflows/ci.yml` 在 PR、非 main 分支 push 和手动触发时运行，`check` job 执行 lint → tsc → 单测覆盖率 → build → 主包 JS gzip ≤ 150 KB 检查；`e2e` job 安装 chromium 跑 `npm run test:e2e`，失败时上传 Playwright 报告与 trace（保留 7 天）。
 - **部署守门**：`.github/workflows/deploy.yml` 只在 `main` 推送时运行，发布前同样执行 lint 与单元测试；PR 工作流只有 `contents: read` 权限。
 - **依赖更新**：`.github/dependabot.yml` 每周一 09:00（Asia/Shanghai）检查 npm 与 GitHub Actions，minor / patch 分组提 PR，忽略 major。
@@ -101,7 +108,7 @@ npm run optimize:images # 由 src/assets/images/*.jpg 重新生成 optimized/*.w
 ├─ .github/
 │  ├─ workflows/             # deploy.yml（main 部署）、ci.yml（PR 质量检查 + E2E）
 │  └─ dependabot.yml         # npm / Actions 周更
-├─ e2e/                      # Playwright：smoke / mobile / quality
+├─ e2e/                      # Playwright：smoke / mobile / quality / phase2
 ├─ public/
 │  └─ favicon.svg            # 校徽图标
 ├─ scripts/
@@ -110,15 +117,15 @@ npm run optimize:images # 由 src/assets/images/*.jpg 重新生成 optimized/*.w
 │  ├─ assets/images/         # 13 张 AI 生成的虚构校园图片
 │  │  └─ optimized/          # 39 张生成的 WebP（480 / 960 / 1280|1600）
 │  ├─ components/
-│  │  ├─ ui/                 # AppLink / Logo / Icon / Breadcrumb / PageHero / NewsCard / ResponsiveImage / Lightbox 等
+│  │  ├─ ui/                 # AppLink / Logo / Icon / ThemeSwitcher / Breadcrumb / PageHero / NewsCard / ResponsiveImage / Lightbox 等
 │  │  ├─ layout/             # Header / Footer / SiteLayout / RootLayout
 │  │  └─ jwxt/               # JwxtLayout / ToastRegion
 │  ├─ context/               # 教务状态（登录、已选课程、提示）React Context
-│  ├─ data/                  # 静态数据：学校、学院、新闻、招生、校园、课程、成绩、学生
+│  ├─ data/                  # 静态数据：学校、学院、新闻、招生、校园、课程、成绩、学生、考试安排
 │  ├─ hooks/                 # usePageTitle / useJwxt / useLightDismiss
-│  ├─ lib/                   # gpa / schedule / format / jwxtStorage / routePrefetch / a11y / viewTransition 等工具及单测
+│  ├─ lib/                   # gpa / schedule / format / jwxtStorage / search / scheduleExport / gradeAnalytics / theme / routePrefetch 等工具及单测
 │  ├─ pages/                 # 官网 9 个页面
-│  │  └─ jwxt/               # 教务 6 个页面
+│  │  └─ jwxt/               # 教务 7 个页面
 │  ├─ test/                  # Vitest 全局 setup
 │  ├─ styles/                # tokens / base / components / layout / pages / jwxt
 │  ├─ main.tsx               # 应用入口

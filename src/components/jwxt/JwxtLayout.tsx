@@ -2,6 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { AppLink } from '@/components/ui/AppLink'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { Logo } from '@/components/ui/Logo'
+import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher'
 import { currentTerm } from '@/data/courses'
 import { demoStudent } from '@/data/student'
 import { useJwxt } from '@/hooks/useJwxt'
@@ -11,6 +12,7 @@ const NAV: Array<{ to: string; label: string; icon: IconName; end?: boolean }> =
   { to: '/jwxt', label: '学业概览', icon: 'grid', end: true },
   { to: '/jwxt/courses', label: '选课中心', icon: 'book' },
   { to: '/jwxt/schedule', label: '我的课表', icon: 'calendar' },
+  { to: '/jwxt/exams', label: '考试安排', icon: 'fileText' },
   { to: '/jwxt/grades', label: '成绩查询', icon: 'award' },
   { to: '/jwxt/profile', label: '个人信息', icon: 'user' },
 ]
@@ -64,6 +66,7 @@ export function JwxtLayout() {
         </nav>
 
         <div className="jw-sidebar__foot">
+          <ThemeSwitcher tone="dark" className="jw-sidebar__theme" />
           <p className="jw-sidebar__term">
             <Icon name="calendar" size={15} />
             <span>{currentTerm.label}</span>

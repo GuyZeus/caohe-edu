@@ -366,8 +366,8 @@
 
     &:hover {
       translate: 0 -4px;
-      border-color: var(--c-teal-800);
-      background: var(--c-teal-800);
+      border-color: var(--brand-teal-800);
+      background: var(--brand-teal-800);
       box-shadow: var(--shadow-md);
 
       .home-school-card__name {
@@ -431,7 +431,7 @@
     font-size: 1.16rem;
     font-weight: 700;
     line-height: 1.35;
-    color: var(--c-teal-950);
+    color: var(--color-primary-strong);
     transition: color 0.35s ease;
   }
 
@@ -873,7 +873,7 @@
     inline-size: 3.2rem;
     block-size: 3.2rem;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--c-teal-700), var(--c-teal-900));
+    background: linear-gradient(135deg, var(--brand-teal-700), var(--c-teal-900));
     color: var(--c-gold-200);
     font-family: var(--font-serif);
     font-size: 1.35rem;
@@ -996,7 +996,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 1.25rem 1.4rem;
-    background: linear-gradient(135deg, var(--c-teal-900), var(--c-teal-700));
+    background: linear-gradient(135deg, var(--c-teal-900), var(--brand-teal-700));
   }
 
   .school-card__icon {
@@ -1166,7 +1166,7 @@
     inline-size: 2.75rem;
     block-size: 2.75rem;
     border-radius: 50%;
-    background: var(--c-teal-800);
+    background: var(--brand-teal-800);
     color: var(--c-gold-200);
     font-family: var(--font-serif);
     font-weight: 700;
@@ -1287,7 +1287,7 @@
     inset-block-start: calc(var(--topbar-h) + var(--header-h));
     z-index: 30;
     border-block-end: 1px solid var(--color-border);
-    background: rgb(255 255 255 / 0.92);
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
     backdrop-filter: blur(12px);
   }
 
@@ -1384,7 +1384,7 @@
       font-family: var(--font-serif);
       font-size: var(--text-lg);
       line-height: 1.4;
-      color: var(--c-teal-950);
+      color: var(--color-primary-strong);
     }
 
     p {
@@ -1414,7 +1414,7 @@
     h4 {
       font-family: var(--font-serif);
       font-size: var(--text-base);
-      color: var(--c-teal-950);
+      color: var(--color-primary-strong);
     }
 
     p {
@@ -1432,7 +1432,7 @@
     block-size: 2rem;
     margin-block-end: 0.7rem;
     border-radius: 50%;
-    background: var(--c-teal-800);
+    background: var(--brand-teal-800);
     color: var(--c-gold-200);
     font-family: var(--font-serif);
     font-size: 0.95rem;
@@ -1457,7 +1457,7 @@
     }
 
     span {
-      color: #5f4a20;
+      color: var(--c-gold-700);
     }
   }
 
@@ -2034,7 +2034,7 @@
     strong {
       display: block;
       font-size: var(--text-base);
-      color: var(--c-teal-900);
+      color: var(--color-primary-strong);
     }
 
     p {
@@ -2264,8 +2264,8 @@
   }
 
   .calendar-item__badge--event {
-    background: #eaf0fb;
-    color: #2f5aa8;
+    background: light-dark(#eaf0fb, #1d2c4a);
+    color: light-dark(#2f5aa8, #a9c4ff);
   }
 
   .calendar-item__date {
@@ -2362,7 +2362,7 @@
     font-weight: 700;
     line-height: 0.95;
     letter-spacing: 0.04em;
-    color: var(--c-teal-100);
+    color: color-mix(in srgb, var(--c-teal-500) 55%, transparent);
   }
 
   .not-found__inner h1 {

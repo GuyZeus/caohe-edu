@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
+import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { courses, type Course, type CourseSlot } from '@/data/courses'
+import { demoStudent } from '@/data/student'
 import { useJwxt } from '@/hooks/useJwxt'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn, formatCredits } from '@/lib/format'
 import { PERIOD_ROWS, WEEKDAYS, formatSlotTime, formatWeeks } from '@/lib/schedule'
+import { downloadScheduleIcs } from '@/lib/scheduleExport'
 
 type WeekFilter = 'all' | 'first' | 'second'
 
@@ -60,23 +63,45 @@ export default function Schedule() {
             2026–2027 学年第一学期 · 已选 {selectedCourses.length} 门课程 / {formatCredits(selectedCredits)} 学分
           </p>
         </div>
-        <div className="chip-row" role="group" aria-label="按周次筛选课表">
-          {WEEK_FILTERS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              className="chip"
-              aria-pressed={weekFilter === item.value}
-              onClick={() => setWeekFilter(item.value)}
-            >
-              {item.label}
+        <div className="jw-page-head__aside">
+          <div className="jw-schedule__tools" role="group" aria-label="课表导出与打印">
+            <button type="button" className="btn btn--outline btn--sm" onClick={() => downloadScheduleIcs(selectedCourses)}>
+              <Icon name="download" size={16} />
+              导出 .ics
             </button>
-          ))}
+            <button type="button" className="btn btn--outline btn--sm" onClick={() => window.print()}>
+              <Icon name="printer" size={16} />
+              打印课表
+            </button>
+            <AppLink to="/jwxt/exams" className="btn btn--outline btn--sm">
+              <Icon name="fileText" size={16} />
+              考试安排
+            </AppLink>
+          </div>
+          <div className="chip-row" role="group" aria-label="按周次筛选课表">
+            {WEEK_FILTERS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                className="chip"
+                aria-pressed={weekFilter === item.value}
+                onClick={() => setWeekFilter(item.value)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
       <section className="jw-card" aria-label="周课表">
         <div className="jw-card__body">
+          <div className="jw-print-head print-only">
+            <strong>漕河大学 · 2026–2027 学年第一学期课表</strong>
+            <span>
+              {demoStudent.name}（{demoStudent.id}）· {demoStudent.major} · {range.label}
+            </span>
+          </div>
           {placed.total === 0 ? (
             <div className="empty-state">
               <Icon name="calendar" size={34} />
