@@ -2110,6 +2110,415 @@
     font-size: var(--text-xs);
   }
 
+  /* ---------- Courses · rounds & waitlist ---------- */
+  .jw-rounds {
+    margin-block-end: 1.1rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .jw-rounds__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-block-end: 0.9rem;
+  }
+
+  .jw-rounds__title {
+    font-size: var(--text-md);
+    font-weight: 650;
+    color: var(--color-text);
+  }
+
+  .jw-rounds__desc {
+    margin-block-start: 0.25rem;
+    font-size: var(--text-xs);
+    line-height: 1.7;
+    color: var(--color-text-3);
+  }
+
+  .jw-rounds__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .jw-round-step {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    inline-size: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease;
+
+    &:hover {
+      border-color: var(--c-teal-500);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c-teal-600);
+      outline-offset: 2px;
+    }
+
+    &.is-current {
+      border-color: var(--c-teal-600);
+      background: var(--c-teal-50);
+      box-shadow: 0 0 0 1px var(--c-teal-600);
+    }
+
+    &.is-passed {
+      background: var(--c-paper-2);
+    }
+  }
+
+  .jw-round-step.is-current .jw-round-step__index {
+    border-color: var(--c-teal-700);
+    background: var(--c-teal-700);
+    color: #fff;
+  }
+
+  .jw-round-step__index {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-family: var(--font-serif);
+    font-size: var(--text-xs);
+    color: var(--color-text-3);
+  }
+
+  .jw-round-step__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-inline-size: 0;
+
+    strong {
+      font-size: var(--text-sm);
+      font-weight: 650;
+      color: var(--color-text);
+    }
+
+    small {
+      font-size: var(--text-2xs);
+      line-height: 1.5;
+      color: var(--color-text-3);
+    }
+  }
+
+  .jw-course__state--waitlist {
+    background: var(--c-warn-bg);
+    color: var(--c-warn);
+  }
+
+  .jw-course.is-waitlisted {
+    border-inline-start: 3px solid var(--c-gold-500);
+  }
+
+  .jw-course__note--waitlist {
+    color: var(--c-warn);
+  }
+
+  /* ---------- Profile · plan modules & course lists ---------- */
+  .jw-plan__module {
+    padding: 0.85rem 0.95rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+
+    &[open] {
+      background: var(--color-surface);
+      box-shadow: var(--shadow-xs);
+    }
+  }
+
+  .jw-plan__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.9rem;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c-teal-600);
+      outline-offset: 3px;
+      border-radius: var(--radius-xs);
+    }
+  }
+
+  .jw-plan__summary-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-inline-size: 0;
+
+    strong {
+      font-size: var(--text-sm);
+      font-weight: 650;
+      color: var(--color-text);
+    }
+  }
+
+  .jw-plan__summary-meta {
+    font-size: var(--text-xs);
+    color: var(--color-text-3);
+  }
+
+  .jw-plan__summary-side {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-xs);
+
+    svg {
+      color: var(--c-ink-4);
+      transition: transform 0.2s var(--ease-out);
+    }
+  }
+
+  .jw-plan__module[open] .jw-plan__summary-side svg {
+    transform: rotate(180deg);
+  }
+
+  .jw-plan__gap,
+  .jw-plan__done {
+    padding: 0.12rem 0.5rem;
+    border-radius: var(--radius-pill);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .jw-plan__gap {
+    background: var(--c-warn-bg);
+    color: var(--c-warn);
+  }
+
+  .jw-plan__done {
+    background: var(--c-success-bg);
+    color: var(--c-success);
+  }
+
+  .jw-plan__percent {
+    font-weight: 650;
+    color: var(--color-primary);
+  }
+
+  .jw-plan__module > .jw-meter {
+    margin-block-start: 0.75rem;
+  }
+
+  .jw-plan__warn,
+  .jw-plan__done-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    margin-block-start: 0.55rem;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+
+    svg {
+      flex: none;
+      margin-block-start: 2px;
+    }
+  }
+
+  .jw-plan__warn {
+    color: var(--c-warn);
+  }
+
+  .jw-plan__done-note {
+    color: var(--c-success);
+  }
+
+  .jw-plan__course-head {
+    margin-block-start: 0.8rem;
+    padding-block-start: 0.7rem;
+    border-block-start: 1px dashed var(--color-border);
+    font-size: var(--text-2xs);
+    line-height: 1.6;
+    color: var(--color-text-3);
+  }
+
+  .jw-plan__courses {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-block-start: 0.55rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.35rem 0.5rem;
+      border-radius: var(--radius-xs);
+      background: var(--color-bg);
+      font-size: var(--text-xs);
+    }
+  }
+
+  .jw-plan__course-status {
+    flex: none;
+    inline-size: 2.6rem;
+    padding: 0.08rem 0.3rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .jw-plan__courses li.is-passed .jw-plan__course-status {
+    background: var(--c-success-bg);
+    color: var(--c-success);
+  }
+
+  .jw-plan__courses li.is-learning .jw-plan__course-status {
+    background: var(--c-teal-100);
+    color: var(--c-teal-800);
+  }
+
+  .jw-plan__courses li.is-todo .jw-plan__course-status {
+    background: var(--c-paper-3);
+    color: var(--color-text-3);
+  }
+
+  .jw-plan__course-name {
+    flex: 1;
+    min-inline-size: 0;
+    color: var(--color-text);
+  }
+
+  .jw-plan__course-credit {
+    flex: none;
+    color: var(--color-text-3);
+  }
+
+  /* ---------- Login · demo accounts ---------- */
+  .login-accounts {
+    margin-block-start: 1.25rem;
+  }
+
+  .login-accounts__title {
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
+
+  .login-accounts__lead {
+    margin-block-start: 0.25rem;
+    font-size: var(--text-xs);
+    line-height: 1.7;
+    color: var(--color-text-3);
+  }
+
+  .login-accounts__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-block-start: 0.8rem;
+    list-style: none;
+  }
+
+  .login-account {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    inline-size: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease;
+
+    &:hover {
+      border-color: var(--c-teal-500);
+      background: var(--c-teal-50);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--c-teal-600);
+      outline-offset: 2px;
+    }
+  }
+
+  .login-account__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: 50%;
+    background: var(--c-teal-100);
+    color: var(--c-teal-800);
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .login-account__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-inline-size: 0;
+
+    strong {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: var(--text-sm);
+    }
+
+    small {
+      font-size: var(--text-2xs);
+      line-height: 1.5;
+      color: var(--color-text-3);
+    }
+  }
+
+  .login-account__grade {
+    padding: 0.05rem 0.4rem;
+    border-radius: var(--radius-pill);
+    background: var(--c-gold-100);
+    color: var(--c-gold-700);
+    font-size: 0.62rem;
+    font-weight: 650;
+  }
+
+  .login-account__id {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 680px) {
+    .jw-rounds__steps {
+      grid-template-columns: 1fr;
+    }
+  }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 1100px) {
     .jw-course {

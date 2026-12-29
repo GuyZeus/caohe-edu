@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/ui/Icon'
 import { Logo } from '@/components/ui/Logo'
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher'
 import { currentTerm } from '@/data/courses'
-import { demoStudent } from '@/data/student'
+import { ROUND_META } from '@/lib/enrollment'
 import { useJwxt } from '@/hooks/useJwxt'
 import { ToastRegion } from './ToastRegion'
 
@@ -17,11 +17,9 @@ const NAV: Array<{ to: string; label: string; icon: IconName; end?: boolean }> =
   { to: '/jwxt/profile', label: '个人信息', icon: 'user' },
 ]
 
-const TERM_STAGE_LABEL = '选课进行中'
-
 /** 教务系统受保护布局：未登录访问任意 /jwxt 子页面都会重定向到登录页并携带回跳地址 */
 export function JwxtLayout() {
-  const { isAuthenticated, logout } = useJwxt()
+  const { isAuthenticated, logout, student, round } = useJwxt()
   const location = useLocation()
 
   if (!isAuthenticated) {
@@ -86,16 +84,16 @@ export function JwxtLayout() {
         <header className="jw-topbar">
           <div className="jw-topbar__title">
             <span className="tag">{currentTerm.shortLabel}</span>
-            <span className="jw-topbar__hint">{TERM_STAGE_LABEL}</span>
+            <span className="jw-topbar__hint">{ROUND_META[round].label}</span>
           </div>
           <div className="jw-topbar__user">
             <span className="jw-avatar" aria-hidden="true">
-              {demoStudent.name.slice(0, 1)}
+              {student.name.slice(0, 1)}
             </span>
             <span className="jw-topbar__who">
-              <strong>{demoStudent.name}</strong>
+              <strong>{student.name}</strong>
               <small>
-                {demoStudent.id} · {demoStudent.major}
+                {student.id} · {student.major}
               </small>
             </span>
           </div>

@@ -6,6 +6,7 @@ import { PageHero } from '@/components/ui/PageHero'
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { getCollege } from '@/data/colleges'
+import { getCollegeExtra } from '@/data/collegeExtras'
 import { newsSorted } from '@/data/news'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -32,6 +33,7 @@ export default function CollegeDetail() {
   }
 
   const relatedNews = newsSorted.filter((item) => item.college === college.slug).slice(0, 3)
+  const extra = getCollegeExtra(college.slug)
 
   return (
     <>
@@ -118,15 +120,85 @@ export default function CollegeDetail() {
                     </p>
                   </div>
                 </div>
-                <p className="major-card__intro">{major.intro}</p>
-                <div className="major-card__courses">
-                  <span className="major-card__courses-label">核心课程</span>
-                  <ul>
-                    {major.courses.map((course) => (
-                      <li key={course}>{course}</li>
-                    ))}
-                  </ul>
+                <details className="major-card__details">
+                  <summary>
+                    培养目标 · 核心课程 · 就业方向
+                    <Icon name="chevronDown" size={16} />
+                  </summary>
+                  <div className="major-card__detail-body">
+                    <div className="major-card__detail">
+                      <h4>培养目标</h4>
+                      <p>{major.intro}</p>
+                    </div>
+                    <div className="major-card__detail">
+                      <h4>核心课程</h4>
+                      <ul className="major-card__courses">
+                        {major.courses.map((course) => (
+                          <li key={course}>{course}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="major-card__detail">
+                      <h4>就业方向</h4>
+                      <ul className="major-card__careers">
+                        {extra.careers.map((career) => (
+                          <li key={career}>
+                            <Icon name="check" size={14} />
+                            <span>{career}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 师资团队 */}
+      <section className="section college-faculty" aria-labelledby="college-faculty-title">
+        <div className="container">
+          <SectionHeader
+            id="college-faculty-title"
+            eyebrow="Faculty"
+            title="师资团队"
+            desc={`学院现有专任教师 ${college.faculty}，以下为部分教师代表。`}
+          />
+          <ul className="faculty-grid">
+            {extra.facultyMembers.map((member) => (
+              <li key={member.name} className="faculty-card reveal">
+                <span className="faculty-card__avatar" aria-hidden="true">
+                  {member.name.slice(0, 1)}
+                </span>
+                <div>
+                  <h3>{member.name}</h3>
+                  <p className="faculty-card__title">{member.title}</p>
+                  <p className="faculty-card__field">{member.field}</p>
+                  <p className="faculty-card__achievement">{member.achievement}</p>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 科研平台与成果 */}
+      <section className="section section--alt college-research" aria-labelledby="college-research-title">
+        <div className="container">
+          <SectionHeader
+            id="college-research-title"
+            eyebrow="Research"
+            title="科研平台与成果"
+            desc="聚焦区域重大需求，以平台建设带动有组织科研。"
+          />
+          <ul className="research-list">
+            {extra.research.map((item) => (
+              <li key={item.title} className="research-card reveal">
+                <span className="tag tag--gold">{item.level}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
               </li>
             ))}
           </ul>

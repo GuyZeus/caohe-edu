@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { terms } from '@/data/courses'
-import { gpaRules, gradeRecords } from '@/data/grades'
+import { gpaRules, getGradeRecords } from '@/data/grades'
+import { useJwxt } from '@/hooks/useJwxt'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn, formatCredits } from '@/lib/format'
 import { buildTermGpaSeries, compactTermLabel, scoreDistribution, summarizeCategoryCredits } from '@/lib/gradeAnalytics'
@@ -22,14 +23,23 @@ function scoreTone(score: number): string {
 
 export default function Grades() {
   usePageTitle('成绩查询 · 教务系统')
+  const { student } = useJwxt()
 
-  const gradedTerms = useMemo(() => terms.filter((term) => !term.isCurrent), [])
-  const [termId, setTermId] = useState<string>(gradedTerms[0]?.id ?? 'all')
+  const recordsAll = useMemo(() => getGradeRecords(student.id), [student.id])
+  const gradedTerms = useMemo(
+    () => terms.filter((term) => !term.isCurrent && recordsAll.some((record) => record.termId === term.id)),
+    [recordsAll],
+  )
+  const [rawTermId, setTermId] = useState<string>(gradedTerms[0]?.id ?? 'all')
+  const termId =
+    rawTermId === 'all' || gradedTerms.some((term) => term.id === rawTermId)
+      ? rawTermId
+      : (gradedTerms[0]?.id ?? 'all')
 
-  const overall = useMemo(() => summarizeGrades(gradeRecords), [])
+  const overall = useMemo(() => summarizeGrades(recordsAll), [recordsAll])
   const records = useMemo(
-    () => (termId === 'all' ? gradeRecords : gradeRecords.filter((record) => record.termId === termId)),
-    [termId],
+    () => (termId === 'all' ? recordsAll : recordsAll.filter((record) => record.termId === termId)),
+    [recordsAll, termId],
   )
   const summary = useMemo(() => summarizeGrades(records), [records])
 
@@ -37,7 +47,10 @@ export default function Grades() {
     () => [...gradedTerms].reverse().map(({ id, shortLabel }) => ({ id, shortLabel })),
     [gradedTerms],
   )
-  const trend = useMemo(() => buildTermGpaSeries(gradeRecords, chronologicalTerms), [chronologicalTerms])
+  const trend = useMemo(
+    () => buildTermGpaSeries(recordsAll, chronologicalTerms),
+    [chronologicalTerms, recordsAll],
+  )
   const categories = useMemo(() => summarizeCategoryCredits(records), [records])
   const distribution = useMemo(() => scoreDistribution(records), [records])
   const maxBucket = Math.max(...distribution.map((bucket) => bucket.count), 0)

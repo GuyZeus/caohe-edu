@@ -4,7 +4,7 @@ import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { Logo } from '@/components/ui/Logo'
 import { university } from '@/data/school'
-import { demoStudent } from '@/data/student'
+import { demoStudent, demoStudents, type DemoStudent } from '@/data/student'
 import { useJwxt } from '@/hooks/useJwxt'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useViewNavigate } from '@/lib/viewTransition'
@@ -52,11 +52,13 @@ export default function Login() {
     viewNavigate(redirectTo, { replace: true })
   }
 
-  const fillDemoAccount = () => {
-    setStudentId(demoStudent.id)
-    setPassword(demoStudent.password)
+  const fillAccount = (account: DemoStudent) => {
+    setStudentId(account.id)
+    setPassword(account.password)
     setError('')
   }
+
+  const fillDemoAccount = () => fillAccount(demoStudent)
 
   return (
     <div className="login-page">
@@ -156,9 +158,42 @@ export default function Login() {
             </button>
           </form>
 
+          <section className="login-accounts" aria-labelledby="login-accounts-title">
+            <h3 id="login-accounts-title" className="login-accounts__title">
+              多角色演示账号
+            </h3>
+            <p className="login-accounts__lead">三个账号拥有各自独立的培养方案、历史成绩、选课与候补记录，便于体验不同专业视角。</p>
+            <ul className="login-accounts__list">
+              {demoStudents.map((account) => (
+                <li key={account.id}>
+                  <button
+                    type="button"
+                    className="login-account"
+                    onClick={() => fillAccount(account)}
+                    aria-label={`填入${account.name}账号`}
+                  >
+                    <span className="login-account__avatar" aria-hidden="true">
+                      {account.name.slice(0, 1)}
+                    </span>
+                    <span className="login-account__body">
+                      <strong>
+                        {account.name}
+                        <span className="login-account__grade">{account.grade}</span>
+                      </strong>
+                      <small>
+                        {account.college} · {account.major}
+                      </small>
+                      <small className="login-account__id">学号 {account.id}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <p className="login-card__note">
             <Icon name="info" size={14} />
-            演示账号：学号 {demoStudent.id} · 密码 {demoStudent.password}
+            演示账号：学号 {demoStudent.id} · 密码 {demoStudent.password}（三个账号共用同一演示密码）
           </p>
         </div>
       </main>

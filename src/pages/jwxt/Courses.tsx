@@ -6,22 +6,28 @@ import {
   courseCategories,
   courseColleges,
   courses,
-  initialSelectedCourseIds,
   type Course,
   type CourseCategory,
 } from '@/data/courses'
 import { useJwxt } from '@/hooks/useJwxt'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import {
+  ROUND_META,
+  ROUND_ORDER,
+  nextRound,
+  type EnrollmentRound,
+} from '@/lib/enrollment'
 import { cn, formatCredits } from '@/lib/format'
 import { courseScheduleText, evaluateCourse, formatNumber } from '@/lib/schedule'
 
-type QuickFilter = 'all' | 'available' | 'selected' | 'blocked'
+type QuickFilter = 'all' | 'available' | 'selected' | 'waitlist' | 'blocked'
 type SortKey = 'default' | 'credits' | 'seat'
 
 const QUICK_FILTERS: Array<{ value: QuickFilter; label: string }> = [
   { value: 'all', label: '全部课程' },
   { value: 'available', label: '可选' },
   { value: 'selected', label: '已选' },
+  { value: 'waitlist', label: '候补中' },
   { value: 'blocked', label: '不可选' },
 ]
 
@@ -39,7 +45,20 @@ const BLOCKED_LABEL: Record<string, string> = {
 
 export default function Courses() {
   usePageTitle('选课中心 · 教务系统')
-  const { selectedCourses, selectedCredits, selectCourse, dropCourse } = useJwxt()
+  const {
+    student,
+    selectedCourses,
+    selectedCredits,
+    selectCourse,
+    dropCourse,
+    waitlistedCourses,
+    joinWaitlist,
+    leaveWaitlist,
+    round,
+    setRound,
+    advanceRound,
+  } = useJwxt()
+  const roundMeta = ROUND_META[round]
 
   /* 筛选条件全部存在 URL 查询参数里：刷新、分享链接、前进后退都能保持 */
   const [searchParams, setSearchParams] = useSearchParams()
@@ -100,15 +119,26 @@ export default function Courses() {
     [selectedCourses],
   )
 
+  const waitlistedMap = useMemo(
+    () => new Map(waitlistedCourses.map((item) => [item.course.id, item.rank])),
+    [waitlistedCourses],
+  )
+
   const quickCounts = useMemo(() => {
-    const counts: Record<QuickFilter, number> = { all: evaluated.length, available: 0, selected: 0, blocked: 0 }
+    const counts: Record<QuickFilter, number> = {
+      all: evaluated.length,
+      available: 0,
+      selected: 0,
+      waitlist: waitlistedCourses.length,
+      blocked: 0,
+    }
     for (const { evaluation } of evaluated) {
       if (evaluation.status === 'available') counts.available += 1
       else if (evaluation.status === 'selected') counts.selected += 1
       else counts.blocked += 1
     }
     return counts
-  }, [evaluated])
+  }, [evaluated, waitlistedCourses.length])
 
   const hasFilter = keyword.trim() !== '' || college !== '全部' || category !== '全部' || quick !== 'all'
 
@@ -124,6 +154,7 @@ export default function Courses() {
       if (category !== '全部' && course.category !== category) return false
       if (quick === 'available' && evaluation.status !== 'available') return false
       if (quick === 'selected' && evaluation.status !== 'selected') return false
+      if (quick === 'waitlist' && !waitlistedMap.has(course.id)) return false
       if (quick === 'blocked' && !['full', 'conflict', 'credits'].includes(evaluation.status)) return false
       if (!kw) return true
       return [course.name, course.teacher, course.code, course.college, course.intro].some((text) =>
@@ -135,7 +166,7 @@ export default function Courses() {
       list.sort((a, b) => b.course.capacity - b.course.enrolled - (a.course.capacity - a.course.enrolled))
     }
     return list
-  }, [category, college, evaluated, keyword, quick, sort])
+  }, [category, college, evaluated, keyword, quick, sort, waitlistedMap])
 
   const remainingCredits = Math.max(0, MAX_TERM_CREDITS - selectedCredits)
 
@@ -152,10 +183,49 @@ export default function Courses() {
           <p className="eyebrow">Course Selection</p>
           <h1>选课中心</h1>
           <p className="jw-page-head__sub">
-            2026–2027 学年第一学期 · 预选阶段（截止 2027 年 1 月 8 日）· 退补选截止 1 月 15 日
+            2026–2027 学年第一学期 · {roundMeta.label}（{roundMeta.window}）
           </p>
         </div>
       </header>
+
+      <section className="jw-card jw-rounds" aria-labelledby="course-rounds-title">
+        <div className="jw-rounds__head">
+          <div>
+            <h2 className="jw-rounds__title" id="course-rounds-title">
+              选课轮次 · {roundMeta.label}
+            </h2>
+            <p className="jw-rounds__desc">{roundMeta.description}</p>
+          </div>
+          <button type="button" className="btn btn--primary btn--sm" onClick={advanceRound}>
+            {round === 'adjust' ? '重新模拟（回到预选阶段）' : `进入${ROUND_META[nextRound(round)].label}`}
+          </button>
+        </div>
+        <ol className="jw-rounds__steps">
+          {ROUND_ORDER.map((id: EnrollmentRound, index) => {
+            const meta = ROUND_META[id]
+            const current = id === round
+            const passed = ROUND_ORDER.indexOf(round) > index
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  className={cn('jw-round-step', current && 'is-current', passed && 'is-passed')}
+                  aria-current={current ? 'step' : undefined}
+                  onClick={() => setRound(id)}
+                >
+                  <span className="jw-round-step__index tnum" aria-hidden="true">
+                    {current ? '●' : index + 1}
+                  </span>
+                  <span className="jw-round-step__body">
+                    <strong>{meta.label}</strong>
+                    <small>{meta.window}</small>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
 
       <section className="jw-card jw-courses__bar" aria-label="本学期选课情况">
         <div className="jw-courses__summary">
@@ -293,16 +363,28 @@ export default function Courses() {
           {filtered.map(({ course, evaluation }) => {
             const { status, note } = evaluation
             const isSelected = status === 'selected'
-            const isInitial = initialSelectedCourseIds.includes(course.id)
+            const isInitial = student.initialSelectedCourseIds.includes(course.id)
             const isRequiredSelected = isSelected && course.category === '必修'
+            const waitlistRank = waitlistedMap.get(course.id)
+            const isWaitlisted = waitlistRank !== undefined
             const displayedEnrolled = Math.min(course.capacity, course.enrolled + (isSelected && !isInitial ? 1 : 0))
             const percent = Math.min(100, Math.round((displayedEnrolled / course.capacity) * 100))
-            const isBlocked = status === 'full' || status === 'conflict' || status === 'credits'
+            const isBlocked = (status === 'full' || status === 'conflict' || status === 'credits') && !isWaitlisted
+            const actionNote = isWaitlisted
+              ? `候补队列第 ${waitlistRank} 位，等待名额释放递补（演示数据）`
+              : status === 'full' && !roundMeta.waitlistOpen
+                ? '补退选阶段不开放新的候补申请'
+                : note
 
             return (
               <li
                 key={course.id}
-                className={cn('jw-course', isSelected && 'is-selected', isBlocked && 'is-blocked')}
+                className={cn(
+                  'jw-course',
+                  isSelected && 'is-selected',
+                  isBlocked && 'is-blocked',
+                  isWaitlisted && 'is-waitlisted',
+                )}
               >
                 <div className="jw-course__main">
                   <div className="jw-course__head">
@@ -321,6 +403,12 @@ export default function Courses() {
                       <span className="jw-course__state">
                         <Icon name="check" size={13} />
                         已选
+                      </span>
+                    ) : null}
+                    {isWaitlisted ? (
+                      <span className="jw-course__state jw-course__state--waitlist">
+                        <Icon name="clock" size={13} />
+                        候补第 {waitlistRank} 位
                       </span>
                     ) : null}
                   </div>
@@ -401,6 +489,28 @@ export default function Courses() {
                       >
                         选课
                       </button>
+                    ) : status === 'full' ? (
+                      isWaitlisted ? (
+                        <button
+                          type="button"
+                          className="btn btn--outline btn--sm"
+                          onClick={() => leaveWaitlist(course.id)}
+                        >
+                          退出候补
+                        </button>
+                      ) : roundMeta.waitlistOpen ? (
+                        <button
+                          type="button"
+                          className="btn btn--primary btn--sm"
+                          onClick={() => joinWaitlist(course.id)}
+                        >
+                          加入候补
+                        </button>
+                      ) : (
+                        <button type="button" className="btn btn--outline btn--sm" disabled>
+                          候补已关闭
+                        </button>
+                      )
                     ) : (
                       <button type="button" className="btn btn--outline btn--sm" disabled>
                         {BLOCKED_LABEL[status] ?? '暂不可选'}
@@ -409,11 +519,12 @@ export default function Courses() {
                     <p
                       className={cn(
                         'jw-course__note',
-                        isBlocked && 'jw-course__note--warn',
+                        (isBlocked || (status === 'full' && !isWaitlisted && !roundMeta.waitlistOpen)) && 'jw-course__note--warn',
                         isSelected && 'jw-course__note--ok',
+                        isWaitlisted && 'jw-course__note--waitlist',
                       )}
                     >
-                      {note}
+                      {actionNote}
                     </p>
                   </div>
                 </div>

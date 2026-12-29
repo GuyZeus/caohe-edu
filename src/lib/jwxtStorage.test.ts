@@ -1,15 +1,23 @@
-import { initialSelectedCourseIds } from '@/data/courses'
-import { demoStudent } from '@/data/student'
+import { courses, initialSelectedCourseIds } from '@/data/courses'
+import { demoStudent, demoStudents } from '@/data/student'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  ROUND_KEY,
   SELECTED_KEY,
   SESSION_KEY,
+  loadRound,
   loadSelectedIds,
   loadSession,
+  loadWaitlist,
   parseSelectedIds,
   parseSession,
   readStorage,
+  selectedKeyFor,
+  waitlistKeyFor,
+  writeRound,
+  writeSelectedIds,
   writeStorage,
+  writeWaitlist,
 } from './jwxtStorage'
 
 const initial = [...initialSelectedCourseIds]
@@ -100,5 +108,68 @@ describe('loadSession / loadSelectedIds', () => {
     expect(loadSelectedIds()).toEqual(initial)
     window.localStorage.setItem(SELECTED_KEY, JSON.stringify(['c-water-planning']))
     expect(loadSelectedIds()).toEqual([...initial, 'c-water-planning'])
+  })
+})
+
+describe('多账号隔离（J1）', () => {
+  const su = demoStudents[1]
+  const lu = demoStudents[2]
+
+  it('parseSession 接受任一演示学号，拒绝未知学号', () => {
+    for (const student of demoStudents) {
+      expect(parseSession(student.id)).toBe(student.id)
+    }
+    expect(parseSession('2024000000')).toBeNull()
+  })
+
+  it('未写入隔离键时各学号读取自己的初始课表', () => {
+    expect(loadSelectedIds(su.id)).toEqual(su.initialSelectedCourseIds)
+    expect(loadSelectedIds(lu.id)).toEqual(lu.initialSelectedCourseIds)
+    expect(parseSelectedIds(null, su.id)).toEqual(su.initialSelectedCourseIds)
+    expect(parseSelectedIds(JSON.stringify(['ghost', 42]), su.id)).toEqual(su.initialSelectedCourseIds)
+  })
+
+  it('默认学生继续读写 v1 键并同步隔离键，其他学生只写自己的隔离键', () => {
+    window.localStorage.setItem(SELECTED_KEY, JSON.stringify(['c-water-planning']))
+    expect(loadSelectedIds(demoStudent.id)).toEqual([...initial, 'c-water-planning'])
+    expect(loadSelectedIds(su.id)).toEqual(su.initialSelectedCourseIds)
+
+    const suSelected = [...su.initialSelectedCourseIds]
+    writeSelectedIds(su.id, suSelected)
+    expect(JSON.parse(window.localStorage.getItem(selectedKeyFor(su.id)) ?? 'null')).toEqual(suSelected)
+    expect(JSON.parse(window.localStorage.getItem(SELECTED_KEY) ?? 'null')).toEqual(['c-water-planning'])
+    expect(loadSelectedIds(su.id)).toEqual(suSelected)
+
+    writeSelectedIds(demoStudent.id, initial)
+    expect(JSON.parse(window.localStorage.getItem(SELECTED_KEY) ?? 'null')).toEqual(initial)
+    expect(JSON.parse(window.localStorage.getItem(selectedKeyFor(demoStudent.id)) ?? 'null')).toEqual(initial)
+  })
+
+  it('默认学生的隔离键优先于旧 v1 键', () => {
+    window.localStorage.setItem(SELECTED_KEY, JSON.stringify(['c-water-planning']))
+    window.localStorage.setItem(selectedKeyFor(demoStudent.id), JSON.stringify(initial))
+    expect(loadSelectedIds()).toEqual(initial)
+  })
+
+  it('候补队列按学号隔离并过滤已选课程', () => {
+    const full = courses.find((course) => course.enrolled >= course.capacity)!
+    expect(loadWaitlist(su.id)).toEqual([])
+    writeWaitlist(su.id, [full.id])
+    expect(JSON.parse(window.localStorage.getItem(waitlistKeyFor(su.id)) ?? 'null')).toEqual([full.id])
+    expect(loadWaitlist(su.id)).toEqual([full.id])
+    expect(loadWaitlist(demoStudent.id)).toEqual([])
+
+    writeSelectedIds(su.id, [...su.initialSelectedCourseIds, full.id])
+    expect(loadSelectedIds(su.id)).toEqual(su.initialSelectedCourseIds)
+    expect(loadWaitlist(su.id)).toEqual([full.id])
+  })
+
+  it('选课轮次持久化并自愈非法值', () => {
+    expect(loadRound()).toBe('pre')
+    writeRound('adjust')
+    expect(window.localStorage.getItem(ROUND_KEY)).toBe('adjust')
+    expect(loadRound()).toBe('adjust')
+    window.localStorage.setItem(ROUND_KEY, 'broken')
+    expect(loadRound()).toBe('pre')
   })
 })

@@ -1,34 +1,37 @@
+import { useMemo } from 'react'
 import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { currentTerm } from '@/data/courses'
-import { demoStudent } from '@/data/student'
+import { getGradeRecords } from '@/data/grades'
 import { useJwxt } from '@/hooks/useJwxt'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn, formatCredits } from '@/lib/format'
+import { PLAN_STATUS_LABEL, buildPlanCourseViews, planModuleGap, planModulePercent } from '@/lib/planProgress'
 
 export default function Profile() {
   usePageTitle('个人信息 · 教务系统')
-  const { logout, selectedCourses, selectedCredits, selectedCourseIds } = useJwxt()
+  const { student, logout, selectedCourses, selectedCredits, selectedCourseIds } = useJwxt()
 
-  const planEarned = demoStudent.planModules.reduce((sum, item) => sum + item.earned, 0)
-  const planInProgress = demoStudent.planModules.reduce((sum, item) => sum + item.inProgress, 0)
-  const planTotal = demoStudent.planTotalCredits
-  const planPercent = Math.round(((planEarned + planInProgress) / planTotal) * 100)
+  const records = useMemo(() => getGradeRecords(student.id), [student.id])
+  const planEarned = student.planModules.reduce((sum, item) => sum + item.earned, 0)
+  const planInProgress = student.planModules.reduce((sum, item) => sum + item.inProgress, 0)
+  const planTotal = student.planTotalCredits
+  const planPercent = planTotal > 0 ? Math.round(((planEarned + planInProgress) / planTotal) * 100) : 0
 
   const infoItems: Array<{ label: string; value: string; wide?: boolean }> = [
-    { label: '姓名', value: demoStudent.name },
-    { label: '学号', value: demoStudent.id },
-    { label: '性别', value: demoStudent.gender },
-    { label: '政治面貌', value: demoStudent.politicalStatus },
-    { label: '年级', value: demoStudent.grade },
-    { label: '入学时间', value: demoStudent.enrollment },
-    { label: '学院', value: demoStudent.college, wide: true },
-    { label: '专业', value: demoStudent.major, wide: true },
-    { label: '班级', value: demoStudent.className },
-    { label: '学业导师', value: demoStudent.advisor },
-    { label: '生源地', value: demoStudent.hometown },
-    { label: '电子邮箱', value: demoStudent.email },
-    { label: '联系电话', value: demoStudent.phone },
+    { label: '姓名', value: student.name },
+    { label: '学号', value: student.id },
+    { label: '性别', value: student.gender },
+    { label: '政治面貌', value: student.politicalStatus },
+    { label: '年级', value: student.grade },
+    { label: '入学时间', value: student.enrollment },
+    { label: '学院', value: student.college, wide: true },
+    { label: '专业', value: student.major, wide: true },
+    { label: '班级', value: student.className },
+    { label: '学业导师', value: student.advisor },
+    { label: '生源地', value: student.hometown },
+    { label: '电子邮箱', value: student.email },
+    { label: '联系电话', value: student.phone },
   ]
 
   return (
@@ -92,27 +95,70 @@ export default function Profile() {
               </div>
 
               <ul className="jw-plan">
-                {demoStudent.planModules.map((module) => {
+                {student.planModules.map((module) => {
                   const total = module.earned + module.inProgress
-                  const percent = Math.min(100, Math.round((total / module.required) * 100))
+                  const percent = planModulePercent(module)
+                  const gap = planModuleGap(module)
+                  const courses = buildPlanCourseViews(module, records, selectedCourses)
                   return (
                     <li key={module.name}>
-                      <div className="jw-plan__row">
-                        <strong>{module.name}</strong>
-                        <span className="tnum">
-                          已修 {formatCredits(module.earned)} · 在修 {formatCredits(module.inProgress)} / 要求 {module.required} 学分
-                        </span>
-                      </div>
-                      <div
-                        className="jw-meter"
-                        role="progressbar"
-                        aria-valuemin={0}
-                        aria-valuemax={module.required}
-                        aria-valuenow={total}
-                        aria-label={`${module.name}完成进度`}
-                      >
-                        <span style={{ inlineSize: `${percent}%` }} />
-                      </div>
+                      <details className="jw-plan__module">
+                        <summary className="jw-plan__summary">
+                          <span className="jw-plan__summary-main">
+                            <strong>{module.name}</strong>
+                            <span className="jw-plan__summary-meta tnum">
+                              已修 {formatCredits(module.earned)} · 在修 {formatCredits(module.inProgress)} / 要求{' '}
+                              {module.required} 学分
+                            </span>
+                          </span>
+                          <span className="jw-plan__summary-side">
+                            {gap > 0 ? (
+                              <span className="jw-plan__gap">还差 {formatCredits(gap)} 学分</span>
+                            ) : (
+                              <span className="jw-plan__done">已达标</span>
+                            )}
+                            <span className="jw-plan__percent tnum">{percent}%</span>
+                            <Icon name="chevronDown" size={16} />
+                          </span>
+                        </summary>
+
+                        <div
+                          className="jw-meter"
+                          role="progressbar"
+                          aria-valuemin={0}
+                          aria-valuemax={module.required}
+                          aria-valuenow={total}
+                          aria-label={`${module.name}完成进度`}
+                        >
+                          <span style={{ inlineSize: `${percent}%` }} />
+                        </div>
+
+                        {gap > 0 ? (
+                          <p className="jw-plan__warn">
+                            <Icon name="alert" size={14} />
+                            距离模块要求还差 {formatCredits(gap)} 学分（要求 {module.required} 学分，已修与在修合计{' '}
+                            {formatCredits(total)} 学分）。
+                          </p>
+                        ) : (
+                          <p className="jw-plan__done-note">
+                            <Icon name="check" size={14} />
+                            已修与在修学分合计达到该模块要求。
+                          </p>
+                        )}
+
+                        <p className="jw-plan__course-head">
+                          课程清单（节选 {courses.length} 门）· 已修/在修状态结合历史成绩与当前选课实时计算
+                        </p>
+                        <ul className="jw-plan__courses">
+                          {courses.map((course) => (
+                            <li key={course.name} className={cn(`is-${course.status}`)}>
+                              <span className="jw-plan__course-status">{PLAN_STATUS_LABEL[course.status]}</span>
+                              <span className="jw-plan__course-name">{course.name}</span>
+                              <span className="jw-plan__course-credit tnum">{formatCredits(course.credits)} 学分</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
                     </li>
                   )
                 })}
@@ -133,7 +179,7 @@ export default function Profile() {
               <dl className="jw-dl jw-dl--single">
                 <div>
                   <dt>登录账号</dt>
-                  <dd className="tnum">{demoStudent.id}</dd>
+                  <dd className="tnum">{student.id}</dd>
                 </div>
                 <div>
                   <dt>当前学期</dt>

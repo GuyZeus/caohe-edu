@@ -2,9 +2,8 @@ import { useMemo } from 'react'
 import { AppLink } from '@/components/ui/AppLink'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { MAX_TERM_CREDITS, currentTerm } from '@/data/courses'
-import { gradeRecords } from '@/data/grades'
+import { getGradeRecords } from '@/data/grades'
 import { newsSorted } from '@/data/news'
-import { demoStudent } from '@/data/student'
 import { useJwxt } from '@/hooks/useJwxt'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { formatCredits, formatMonthDay, getGreeting } from '@/lib/format'
@@ -21,8 +20,8 @@ interface TodoItem {
 const TODOS: TodoItem[] = [
   {
     icon: 'book',
-    title: '本学期选课进行中',
-    meta: '预选截止 2027 年 1 月 8 日 · 退补选截止 1 月 15 日',
+    title: '选课进行中',
+    meta: '查看当前选课轮次、候补队列与退补选时间',
     to: '/jwxt/courses',
   },
   {
@@ -41,12 +40,15 @@ const TODOS: TodoItem[] = [
 
 export default function Overview() {
   usePageTitle('学业概览 · 教务系统')
-  const { selectedCourses, selectedCredits } = useJwxt()
+  const { selectedCourses, selectedCredits, student } = useJwxt()
 
-  const summary = useMemo(() => summarizeGrades(gradeRecords), [])
-  const planEarned = demoStudent.planModules.reduce((sum, m) => sum + m.earned, 0)
-  const planInProgress = demoStudent.planModules.reduce((sum, m) => sum + m.inProgress, 0)
-  const planPercent = Math.round(((planEarned + planInProgress) / demoStudent.planTotalCredits) * 100)
+  const records = useMemo(() => getGradeRecords(student.id), [student.id])
+  const summary = useMemo(() => summarizeGrades(records), [records])
+  const planEarned = student.planModules.reduce((sum, m) => sum + m.earned, 0)
+  const planInProgress = student.planModules.reduce((sum, m) => sum + m.inProgress, 0)
+  const planPercent = Math.round(((planEarned + planInProgress) / student.planTotalCredits) * 100)
+  const [rankPlace = 0, rankTotal = 0] = student.rank.split('/').map((part) => Number(part.trim()))
+  const rankPercent = rankTotal > 0 ? ((rankPlace / rankTotal) * 100).toFixed(1) : '—'
   const notices = useMemo(() => newsSorted.filter((item) => item.category === '通知公告').slice(0, 4), [])
 
   const weekColumns = WEEKDAYS.map((weekday) => ({
@@ -62,10 +64,10 @@ export default function Overview() {
         <div>
           <p className="eyebrow">Overview</p>
           <h1>
-            {getGreeting()}，{demoStudent.name}同学
+            {getGreeting()}，{student.name}同学
           </h1>
           <p className="jw-page-head__sub">
-            {demoStudent.grade} · {demoStudent.college} · {demoStudent.major} · {demoStudent.className}
+            {student.grade} · {student.college} · {student.major} · {student.className}
           </p>
         </div>
         <AppLink to="/jwxt/courses" className="btn btn--primary">
@@ -94,17 +96,17 @@ export default function Overview() {
           </p>
           <p className="jw-stat__value">
             {formatCredits(planEarned)}
-            <small>/ {demoStudent.planTotalCredits} 学分</small>
+            <small>/ {student.planTotalCredits} 学分</small>
           </p>
           <div
             className="jw-meter"
             role="progressbar"
             aria-valuemin={0}
-            aria-valuemax={demoStudent.planTotalCredits}
+            aria-valuemax={student.planTotalCredits}
             aria-valuenow={planEarned}
             aria-label="已修学分占毕业要求比例"
           >
-            <span style={{ inlineSize: `${(planEarned / demoStudent.planTotalCredits) * 100}%` }} />
+            <span style={{ inlineSize: `${(planEarned / student.planTotalCredits) * 100}%` }} />
           </div>
           <p className="jw-stat__foot">含本学期在修 {formatCredits(planInProgress)} 学分</p>
         </article>
@@ -139,10 +141,10 @@ export default function Overview() {
             专业排名
           </p>
           <p className="jw-stat__value">
-            {demoStudent.rank.split(' / ')[0]}
-            <small>/ 86 人</small>
+            {rankPlace}
+            <small>/ {rankTotal} 人</small>
           </p>
-          <p className="jw-stat__foot">前 16.3% · 同年级同专业</p>
+          <p className="jw-stat__foot">前 {rankPercent}% · 同年级同专业</p>
         </article>
       </section>
 
@@ -241,7 +243,7 @@ export default function Overview() {
 
       <p className="jw-disclaimer">
         <Icon name="info" size={14} />
-        已修 {formatNumber(planEarned)} 学分，占毕业要求（{demoStudent.planTotalCredits} 学分）约 {planPercent}%。以上数据为演示内容。
+        已修 {formatNumber(planEarned)} 学分，占毕业要求（{student.planTotalCredits} 学分）约 {planPercent}%。以上数据为演示内容。
       </p>
     </>
   )

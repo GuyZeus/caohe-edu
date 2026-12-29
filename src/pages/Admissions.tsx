@@ -2,6 +2,7 @@ import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { PageHero } from '@/components/ui/PageHero'
 import { SectionHeader } from '@/components/ui/SectionHeader'
+import { SubjectGuide } from '@/components/admissions/SubjectGuide'
 import {
   admissionContacts,
   admissionFaqs,
@@ -14,6 +15,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 
 const SUB_NAV = [
   { href: '#undergraduate', label: '本科招生' },
+  { href: '#subject-guide', label: '选科助手' },
   { href: '#graduate', label: '研究生招生' },
   { href: '#employment', label: '就业服务' },
   { href: '#faq', label: '常见问题' },
@@ -91,6 +93,19 @@ export default function Admissions() {
             <Icon name="info" size={18} />
             <span>{undergraduate.scoreNote}</span>
           </p>
+        </div>
+      </section>
+
+      {/* ---------- 选科助手 ---------- */}
+      <section id="subject-guide" className="section admissions-section" aria-labelledby="subject-guide-title">
+        <div className="container">
+          <SectionHeader
+            id="subject-guide-title"
+            eyebrow="Subject Guide"
+            title="招生选科助手"
+            desc="勾选你的选考科目与兴趣方向，快速查看可报本科专业；点击专业或学院即可回到院系详情查看培养信息。"
+          />
+          <SubjectGuide />
         </div>
       </section>
 

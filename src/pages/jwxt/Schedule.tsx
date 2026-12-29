@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { courses, type Course, type CourseSlot } from '@/data/courses'
-import { demoStudent } from '@/data/student'
 import { useJwxt } from '@/hooks/useJwxt'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { cn, formatCredits } from '@/lib/format'
@@ -30,7 +29,7 @@ interface PlacedSlot {
 
 export default function Schedule() {
   usePageTitle('我的课表 · 教务系统')
-  const { selectedCourses, selectedCredits } = useJwxt()
+  const { selectedCourses, selectedCredits, student } = useJwxt()
   const [weekFilter, setWeekFilter] = useState<WeekFilter>('all')
 
   const range = WEEK_FILTERS.find((item) => item.value === weekFilter) ?? WEEK_FILTERS[0]
@@ -99,7 +98,7 @@ export default function Schedule() {
           <div className="jw-print-head print-only">
             <strong>漕河大学 · 2026–2027 学年第一学期课表</strong>
             <span>
-              {demoStudent.name}（{demoStudent.id}）· {demoStudent.major} · {range.label}
+              {student.name}（{student.id}）· {student.major} · {range.label}
             </span>
           </div>
           {placed.total === 0 ? (
