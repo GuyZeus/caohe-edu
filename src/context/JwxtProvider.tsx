@@ -1,52 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import {
-  courses,
-  initialSelectedCourseIds,
-  MAX_TERM_CREDITS,
-  type Course,
-} from '@/data/courses'
+import { courses, MAX_TERM_CREDITS, type Course } from '@/data/courses'
 import { demoStudent } from '@/data/student'
+import { loadSelectedIds, loadSession, SESSION_KEY, SELECTED_KEY, writeStorage } from '@/lib/jwxtStorage'
 import { evaluateCourse } from '@/lib/schedule'
 import { JwxtContext, type JwxtContextValue, type NoticeKind, type ToastNotice } from './jwxt-context'
 
-const SESSION_KEY = 'caohe.jwxt.session.v1'
-const SELECTED_KEY = 'caohe.jwxt.selected.v1'
-
-function readStorage(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function writeStorage(key: string, value: string | null) {
-  try {
-    if (value === null) window.localStorage.removeItem(key)
-    else window.localStorage.setItem(key, value)
-  } catch {
-    /* 隐私模式等场景下 localStorage 不可用，忽略即可 */
-  }
-}
-
-function loadSelectedIds(): string[] {
-  const raw = readStorage(SELECTED_KEY)
-  if (!raw) return [...initialSelectedCourseIds]
-  try {
-    const parsed = JSON.parse(raw) as unknown
-    if (!Array.isArray(parsed)) return [...initialSelectedCourseIds]
-    const valid = parsed.filter((id): id is string => typeof id === 'string' && courses.some((c) => c.id === id))
-    return valid.length > 0 ? [...new Set(valid)] : [...initialSelectedCourseIds]
-  } catch {
-    return [...initialSelectedCourseIds]
-  }
-}
-
 export function JwxtProvider({ children }: { children: ReactNode }) {
-  const [studentId, setStudentId] = useState<string | null>(() => {
-    const saved = readStorage(SESSION_KEY)
-    return saved === demoStudent.id ? saved : null
-  })
+  /* 初始值来自带校验的读取：损坏或被篡改的数据会被自愈，不会导致白屏 */
+  const [studentId, setStudentId] = useState<string | null>(loadSession)
   const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>(loadSelectedIds)
   const [notice, setNotice] = useState<ToastNotice | null>(null)
   const noticeSeq = useRef(0)

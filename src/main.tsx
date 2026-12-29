@@ -8,12 +8,15 @@ import '@/styles/layout.css'
 import '@/styles/pages.css'
 import '@/styles/jwxt.css'
 import { JwxtProvider } from '@/context/JwxtProvider'
+import { RootErrorBoundary } from '@/components/layout/RootErrorBoundary'
 import { router } from '@/router'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <JwxtProvider>
-      <RouterProvider router={router} />
-    </JwxtProvider>
+    <RootErrorBoundary>
+      <JwxtProvider>
+        <RouterProvider router={router} />
+      </JwxtProvider>
+    </RootErrorBoundary>
   </StrictMode>,
 )
