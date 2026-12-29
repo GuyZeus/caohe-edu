@@ -3,6 +3,7 @@ import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { NewsCard } from '@/components/ui/NewsCard'
 import { PageHero } from '@/components/ui/PageHero'
+import { ResponsiveImage } from '@/components/ui/ResponsiveImage'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { getCollege } from '@/data/colleges'
 import { newsSorted } from '@/data/news'
@@ -88,7 +89,7 @@ export default function CollegeDetail() {
             </div>
           </div>
           <figure className="college-overview__figure">
-            <img src={college.image} alt={`${college.name}相关校园风光`} loading="lazy" decoding="async" width={1280} height={800} />
+            <ResponsiveImage src={college.image} alt={`${college.name}相关校园风光`} loading="lazy" sizes="(max-width: 900px) 100vw, 50vw" />
             <figcaption>{college.name} · {college.tagline}</figcaption>
           </figure>
         </div>

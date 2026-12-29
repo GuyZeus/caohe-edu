@@ -46,6 +46,10 @@
 - **Vite 8** + **React 19** + **TypeScript 7**（`strict`，路径别名 `@/* → src/*`）
 - **react-router-dom 7**（`createBrowserRouter`，页面级懒加载）
 - **oxlint**（`npm run lint`）
+- **Vitest 5** + jsdom + Testing Library + coverage-v8（单元测试与覆盖率）
+- **Playwright**（`@playwright/test`，chromium 端到端冒烟）
+- **sharp**（本地运行 `scripts/optimize-images.mjs` 生成 WebP，不参与线上构建）
+- **GitHub Actions**（PR 质量检查 + main 自动部署）与 **Dependabot**（npm / Actions 周更）
 - 纯手写 CSS：设计 token + `@layer` 分层（reset / base / components / pages / jwxt / utilities），无 UI 框架
 
 ### 现代 Web 实践（参考 Modern Web Guidance）
@@ -54,6 +58,8 @@
 - 原生 `<dialog>` 与 `@starting-style` 进出场动画（退选确认、图片灯箱）
 - 滚动驱动动画（`animation-timeline: scroll()`，带 JS 降级）的阅读进度条
 - 容器查询、`text-wrap: balance / pretty`、`content-visibility`、`fetchpriority="high"` 首屏图
+- 响应式图片：`<picture>` + `srcset` / `sizes` 输出 480 / 960 / 1280（hero 为 1600）三档 WebP，保留 JPG 回退并由组件自动写入宽高防 CLS
+- 路由预取：`AppLink` 在 hover / focus / touchstart 时预取目标页面 chunk，新闻卡片链接进入视口前 200px 自动预取，共享 loader 且不重复请求
 - 语义化表格课表、`aria-current` 导航、表单可访问性标注、`aria-live` 提示区域
 
 ## 快速开始
@@ -62,17 +68,29 @@
 
 ```bash
 npm install
-npm run dev        # 启动开发服务器
-npm run build      # 类型检查 + 生产构建（输出到 dist/）
-npm run preview    # 预览生产构建
-npm run lint       # oxlint 检查
+npm run dev            # 启动开发服务器
+npm run build          # 类型检查 + 生产构建（输出到 dist/）
+npm run preview        # 预览生产构建
+npm run lint           # oxlint 检查
+npm test               # Vitest 单元测试
+npm run test:coverage  # 单元测试 + 覆盖率（阈值：语句/函数/行 ≥ 80%，分支 ≥ 75%）
+npm run test:e2e       # Playwright 端到端（首次需 npx playwright install chromium）
+npm run optimize:images # 由 src/assets/images/*.jpg 重新生成 optimized/*.webp
 ```
+
+## 质量保障
+
+- **单元测试**：`src/lib/*.test.ts` 与 `src/context/JwxtProvider.test.tsx` 覆盖绩点换算、排课冲突 / 学分上限 / 满员校验、格式化、本地存储自愈与教务登录选课状态流转，共 78 条用例。
+- **E2E 冒烟**：`e2e/` 包含桌面端 5 条主链路、1 条移动端抽屉导航，以及 2 条质量用例（Q3 多尺寸 WebP + JPG 回退、Q4 路由预取不重复请求）；`playwright.config.ts` 自动执行 `build + preview`。
+- **CI**：`.github/workflows/ci.yml` 在 PR、非 main 分支 push 和手动触发时运行，`check` job 执行 lint → tsc → 单测覆盖率 → build → 主包 JS gzip ≤ 150 KB 检查；`e2e` job 安装 chromium 跑 `npm run test:e2e`，失败时上传 Playwright 报告与 trace（保留 7 天）。
+- **部署守门**：`.github/workflows/deploy.yml` 只在 `main` 推送时运行，发布前同样执行 lint 与单元测试；PR 工作流只有 `contents: read` 权限。
+- **依赖更新**：`.github/dependabot.yml` 每周一 09:00（Asia/Shanghai）检查 npm 与 GitHub Actions，minor / patch 分组提 PR，忽略 major。
 
 ## 部署
 
 **在线演示（GitHub Pages）**：https://guyzeus.github.io/caohe-edu/
 
-仓库已配置自动部署：推送到 `main` 分支后，GitHub Actions 会依次执行 `npm ci → lint → build → 发布到 GitHub Pages`（见 `.github/workflows/deploy.yml`）。首次使用前请在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**（工作流中已带 `enablement: true`，通常会自动开启）。
+仓库已配置自动部署：推送到 `main` 分支后，GitHub Actions 会依次执行 `npm ci → lint → 单元测试 → build → 发布到 GitHub Pages`（见 `.github/workflows/deploy.yml`）。首次使用前请在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**（工作流中已带 `enablement: true`，通常会自动开启）。
 
 - **子路径适配**：GitHub Pages 项目页面的地址形如 `https://<user>.github.io/<repo>/`。工作流构建时通过环境变量 `VITE_BASE=/${{ github.event.repository.name }}/` 注入前缀，`vite.config.ts` 的 `base` 与 `src/router.tsx` 的路由 `basename` 会自动跟随。本地验证子路径构建：`VITE_BASE=/caohe-edu/ npm run build`，再用 `VITE_BASE=/caohe-edu/ npm run preview` 打开 `http://localhost:4173/caohe-edu/`。
 - **深链接回退**：本项目的 `vite.config.ts` 内置了一个小插件，`npm run build` 时会自动复制 `dist/index.html` 为 `dist/404.html`，因此在 GitHub Pages 上刷新 `/news/xxx` 等深层路由也能由前端路由接管。部署到其他静态托管（Cloudflare Pages、Netlify、Vercel 等）时请配置 SPA fallback 规则（回退到 `index.html`），使用根路径或自定义域名时无需设置 `VITE_BASE`。
@@ -80,25 +98,35 @@ npm run lint       # oxlint 检查
 ## 目录结构
 
 ```
+├─ .github/
+│  ├─ workflows/             # deploy.yml（main 部署）、ci.yml（PR 质量检查 + E2E）
+│  └─ dependabot.yml         # npm / Actions 周更
+├─ e2e/                      # Playwright：smoke / mobile / quality
 ├─ public/
 │  └─ favicon.svg            # 校徽图标
+├─ scripts/
+│  └─ optimize-images.mjs    # sharp 生成三档 WebP
 ├─ src/
 │  ├─ assets/images/         # 13 张 AI 生成的虚构校园图片
+│  │  └─ optimized/          # 39 张生成的 WebP（480 / 960 / 1280|1600）
 │  ├─ components/
-│  │  ├─ ui/                 # AppLink / Logo / Icon / Breadcrumb / PageHero / NewsCard / ScrollProgress / Lightbox 等
+│  │  ├─ ui/                 # AppLink / Logo / Icon / Breadcrumb / PageHero / NewsCard / ResponsiveImage / Lightbox 等
 │  │  ├─ layout/             # Header / Footer / SiteLayout / RootLayout
 │  │  └─ jwxt/               # JwxtLayout / ToastRegion
 │  ├─ context/               # 教务状态（登录、已选课程、提示）React Context
 │  ├─ data/                  # 静态数据：学校、学院、新闻、招生、校园、课程、成绩、学生
 │  ├─ hooks/                 # usePageTitle / useJwxt / useLightDismiss
-│  ├─ lib/                   # gpa / schedule / format / a11y / viewTransition 等工具
+│  ├─ lib/                   # gpa / schedule / format / jwxtStorage / routePrefetch / a11y / viewTransition 等工具及单测
 │  ├─ pages/                 # 官网 9 个页面
 │  │  └─ jwxt/               # 教务 6 个页面
+│  ├─ test/                  # Vitest 全局 setup
 │  ├─ styles/                # tokens / base / components / layout / pages / jwxt
 │  ├─ main.tsx               # 应用入口
 │  └─ router.tsx             # 路由表
 ├─ index.html
 ├─ vite.config.ts
+├─ vitest.config.ts
+├─ playwright.config.ts
 └─ package.json
 ```
 

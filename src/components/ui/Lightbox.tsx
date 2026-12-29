@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import type { GalleryItem } from '@/data/campus'
 import { useLightDismiss } from '@/hooks/useLightDismiss'
 import { Icon } from './Icon'
+import { ResponsiveImage } from './ResponsiveImage'
 
 interface LightboxProps {
   items: GalleryItem[]
@@ -63,7 +64,12 @@ export function Lightbox({ items, index, onClose, onNavigate }: LightboxProps) {
           <button type="button" className="lightbox__close" onClick={onClose} aria-label="关闭图片查看" autoFocus>
             <Icon name="close" size={22} />
           </button>
-          <img className="lightbox__img" src={item.src} alt={`${item.title}：${item.caption}`} width={1280} height={800} />
+          <ResponsiveImage
+            className="lightbox__img"
+            src={item.src}
+            alt={`${item.title}：${item.caption}`}
+            sizes="(max-width: 1100px) 100vw, 1088px"
+          />
           <figcaption className="lightbox__caption">
             <div className="lightbox__text">
               <h2 id="lightbox-title" className="lightbox__title">

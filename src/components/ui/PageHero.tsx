@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ResponsiveImage } from './ResponsiveImage'
 import { Breadcrumb, type Crumb } from './Breadcrumb'
 
 interface PageHeroProps {
@@ -16,7 +17,9 @@ interface PageHeroProps {
 export function PageHero({ eyebrow, title, desc, image, crumbs, meta, children }: PageHeroProps) {
   return (
     <section className="page-hero on-dark">
-      {image ? <img className="page-hero__bg" src={image} alt="" fetchPriority="high" decoding="async" /> : null}
+      {image ? (
+        <ResponsiveImage className="page-hero__bg" src={image} alt="" sizes="100vw" fetchPriority="high" />
+      ) : null}
       <div className="container page-hero__inner">
         {crumbs ? <Breadcrumb items={crumbs} /> : null}
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}

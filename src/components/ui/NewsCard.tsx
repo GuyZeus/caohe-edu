@@ -3,6 +3,7 @@ import { formatDateDot } from '@/lib/format'
 import { cn } from '@/lib/format'
 import { AppLink } from './AppLink'
 import { Icon } from './Icon'
+import { ResponsiveImage } from './ResponsiveImage'
 
 interface NewsCardProps {
   item: NewsItem
@@ -25,7 +26,12 @@ export function NewsCard({
     <article className={cn('news-card-wrap', className)}>
       <div className={cn('news-card', variant === 'row' && 'news-card--row')}>
         <div className="news-card__media">
-          <img src={item.cover} alt="" loading="lazy" decoding="async" width={1280} height={800} />
+          <ResponsiveImage
+            src={item.cover}
+            alt=""
+            loading="lazy"
+            sizes={variant === 'row' ? '(max-width: 640px) 100vw, 480px' : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px'}
+          />
         </div>
         <div className="news-card__body">
           <div className="news-card__meta">
@@ -33,7 +39,9 @@ export function NewsCard({
             <time dateTime={item.date}>{formatDateDot(item.date)}</time>
           </div>
           <Heading className="news-card__title">
-            <AppLink to={`/news/${item.id}`}>{item.title}</AppLink>
+            <AppLink to={`/news/${item.id}`} preload="visible">
+              {item.title}
+            </AppLink>
           </Heading>
           {showSummary ? <p className="news-card__summary">{item.summary}</p> : null}
           <span className="news-card__more" aria-hidden="true">

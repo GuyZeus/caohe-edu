@@ -1,6 +1,7 @@
 import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { NewsCard } from '@/components/ui/NewsCard'
+import { ResponsiveImage } from '@/components/ui/ResponsiveImage'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { gallery } from '@/data/campus'
 import { colleges } from '@/data/colleges'
@@ -22,14 +23,12 @@ export default function Home() {
     <>
       {/* ---------- Hero ---------- */}
       <section className="home-hero on-dark" aria-labelledby="home-hero-title">
-        <img
+        <ResponsiveImage
           className="home-hero__img"
           src={img.heroCampus}
           alt="漕河大学校园航拍：漕河蜿蜒环抱校园，河畔是图书馆与成片草坪"
-          width={1600}
-          height={900}
+          sizes="100vw"
           fetchPriority="high"
-          decoding="async"
         />
         <div className="home-hero__overlay" aria-hidden="true" />
         <div className="container home-hero__inner">
@@ -232,7 +231,7 @@ export default function Home() {
             {campusShots.map((shot) => (
               <li key={shot.title} className="reveal">
                 <AppLink to="/campus#gallery" className="home-campus__tile">
-                  <img src={shot.src} alt="" loading="lazy" decoding="async" width={1280} height={800} />
+                  <ResponsiveImage src={shot.src} alt="" loading="lazy" sizes="(max-width: 720px) 50vw, (max-width: 1100px) 25vw, 300px" />
                   <span className="home-campus__caption">
                     <strong>{shot.title}</strong>
                     <span>{shot.location}</span>

@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint · Type-check · Test · Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc -b
+
+      - name: Unit tests with coverage
+        run: npm run test:coverage
+
+      - name: Build
+        run: npm run build
+
+      - name: Bundle size budget
+        run: |
+          node -e "
+          const fs = require('node:fs');
+          const zlib = require('node:zlib');
+          const dir = 'dist/assets';
+          const files = fs.readdirSync(dir).filter((name) => /^index-.*\.js$/.test(name));
+          const sizes = files.map((name) => ({ name, gzip: zlib.gzipSync(fs.readFileSync(dir + '/' + name)).length }));
+          for (const item of sizes) console.log(item.name, (item.gzip / 1024).toFixed(2) + ' KB gzip');
+          const largest = Math.max(...sizes.map((item) => item.gzip));
+          if (largest > 150 * 1024) {
+            console.error('主 JS gzip ' + (largest / 1024).toFixed(2) + ' KB，超过 150 KB 预算');
+            process.exit(1);
+          }
+          "
+
+  e2e:
+    name: E2E smoke (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E smoke tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

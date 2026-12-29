@@ -1,20 +1,20 @@
 # 漕河大学 · 升级计划（v3 路线图）
 
-> 适用版本：`main` @ `31c48da`（2026-12-29）
+> 适用版本：`main`（2026-12-29，阶段一 Q1–Q8 全部完成）
 > 线上地址：https://guyzeus.github.io/caohe-edu/
-> 说明：在 v2 路线图基础上更新。阶段一 Top 5（Q1 / Q2 / Q5 / J7 / D1）已完成并上线，本版刷新基线、明确下一批建议，并重排后续阶段优先级；工作量均为单人开发的粗略估算。
+> 说明：在 v2 路线图基础上更新。阶段一 Top 5（Q1 / Q2 / Q5 / J7 / D1）与收尾 5 项（Q8 / Q6 / Q3 / Q4 / Q7）均已完成并通过验证，M1「稳」达成；工作量均为单人开发的粗略估算。
 
 ## 1. 当前基线（v3）
 
 | 维度 | 当前状态 |
 | --- | --- |
-| 部署 | ✅ 已上线 GitHub Pages，`push main` 自动执行 `lint → build → 发布`；`base` 与路由 `basename` 跟随 `VITE_BASE`，构建自动生成 `404.html` 回退深链接 |
-| 路由 | 官网 9 页（含 404）+ 教务 6 页，全部懒加载；根路由带 `errorElement`（含 chunk 加载失败识别），最外层有 `RootErrorBoundary` |
-| 代码规模 | TS/TSX 55 个文件约 6,360 行；CSS 6 个文件约 5,150 行（手写设计系统，无 UI 框架） |
+| 部署 | ✅ 已上线 GitHub Pages；`push main` 自动执行 `lint → 单元测试 → build → 发布`；PR / 非 main 分支由 `ci.yml` 执行 lint、tsc、单测覆盖率、build（含主包 gzip 预算）与 Playwright E2E；构建自动生成 `404.html` 回退深链接 |
+| 路由 | 官网 9 页（含 404）+ 教务 6 页，全部懒加载；共享 `pageLoaders` 同时服务路由与预取，`AppLink` 在 hover / focus / touchstart 时预取，新闻卡片链接进入视口提前预取；根路由带 `errorElement`（含 chunk 加载失败识别），最外层有 `RootErrorBoundary` |
+| 代码规模 | TS/TSX 66 个文件约 7,800 行（含测试与 E2E）；CSS 6 个文件约 5,150 行（手写设计系统，无 UI 框架） |
 | 数据 | 全部 `src/data/*.ts` 静态数据：9 学院、52 专业、18 条新闻、31 门课程、33 条成绩；教务状态存 `localStorage`，读取时校验并自愈 |
-| 图片 | 13 张 JPG 共 2.6 MB；最大的 3 张：`spring-lake.jpg` 299 KB、`avenue.jpg` 272 KB、`hero-campus.jpg` 260 KB；仅首屏主视觉有 `fetchpriority="high"` |
-| 构建产物 | 主 JS 399.3 KB（gzip 131.3 KB）；CSS 86.8 KB（gzip 16.1 KB）；各页面独立 chunk；主 JS gzip 距 150 KB 预算还剩 18.7 KB |
-| 质量 | `npm run lint` 0 错误 0 警告；`tsc` 严格模式通过；尚无单元测试、E2E、PR 级 CI；无 Dependabot |
+| 图片 | 13 张 JPG 共 2.6 MB 作为回退保留；新增 39 张 WebP（480 / 960 / 1280 或 1600 三档，q=70，共 2.6 MB，最大档合计 1.42 MB ≤ 1.5 MB）；全站用 `<picture>` + `srcset` / `sizes` 输出 WebP，`ResponsiveImage` 自动带 `width/height` 防 CLS，首屏 hero 保留 `fetchpriority="high"` |
+| 构建产物 | 主 JS 415.47 KB（gzip 137.76 KB）；CSS 86.8 KB（gzip 约 16.4 KB）；各页面独立 chunk；主 JS gzip 距 150 KB 预算还剩 12.2 KB，CI 有硬守门 |
+| 质量 | `npm run lint` 0 错误 0 警告；`tsc` 严格模式通过；Vitest 5 个测试文件 78 条用例（Stmts / Lines / Funcs 100%、Branches 96.9%）；Playwright 8 条 E2E（含移动端与 Q3 / Q4 质量用例）；CI 与 Dependabot 已配置 |
 | 可访问性 | 已有 skip link、语义化课表 `<table>`、原生 `<dialog>`、`aria-live` 提示、`prefers-reduced-motion` 降级；尚未做系统化审计 |
 
 ## 2. 已完成：阶段一 Top 5（2026-12-29）
@@ -29,17 +29,17 @@
 
 额外修复：弹层（搜索弹窗、移动端抽屉）内跳转不生效、视图过渡在懒加载路由下卡住的问题；`AppLink` 新增 `viewTransition` 开关，视图过渡增加 350ms 兜底与 Promise 拒绝处理。
 
-## 3. 下一批建议：阶段一收尾 5 项（推荐立即执行，约 2.5–3 人日）
+## 3. 已完成：阶段一收尾 5 项（2026-12-29）
 
-阶段一还剩 Q3 / Q4 / Q6 / Q7 / Q8。建议按「先织检查网 → 再写测试 → 再做优化 → 最后端到端验证」的顺序推进：**Q8 → Q6 → Q3 → Q4 → Q7**。
+阶段一剩余 Q3 / Q4 / Q6 / Q7 / Q8 已按「先织检查网 → 再写测试 → 再做优化 → 最后端到端验证」的顺序完成，M1「稳」达成。
 
-| 编号 | 事项 | 具体做法 | 验收标准 | 预估 |
-| --- | --- | --- | --- | --- |
-| Q8 | CI 与 Dependabot（先做，0.2 人日） | 新增 `.github/workflows/ci.yml`：`pull_request` 及非 main 分支 push 触发 `npm ci → lint → tsc --noEmit → build`（Q6/Q7 完成后追加 `test` / `e2e`）；`deploy.yml` 保持只在 main 发布，避免 PR 拿到 Pages 权限；新增 `.github/dependabot.yml`（npm 与 github-actions 周更，小版本分组） | 开 PR 能看到检查项；故意写错 lint / 类型时 CI 标红；main 部署流程不受影响 | 0.2 人日 |
-| Q6 | 单元测试 | 引入 Vitest + jsdom + Testing Library + coverage-v8（均为 devDependencies，不进主包）；覆盖：`lib/gpa`（绩点换算、加权均分、边界）、`lib/schedule`（时间冲突、学分上限、满员）、`lib/format`、`lib/jwxtStorage`（坏 JSON、未知 / 重复 ID、冲突 / 满员 / 超学分过滤、必修补回）、`JwxtProvider`（登录 / 退出、选课 / 退选、存储写回）；`package.json` 增加 `test` / `test:coverage`，并接入 CI | 核心逻辑语句覆盖率 ≥ 80%；`npm test` 本地与 CI 均通过；主 JS 体积不变 | 0.7 人日 |
-| Q3 | 图片优化 | devDependency 加 `sharp`；新增脚本 `scripts/optimize-images.mjs` 生成 WebP（q≈80，按展示宽度压到 480 / 960 / 1600 三档，hero 保留大图），源 JPG 保留作为回退；页面用 `<picture>` 输出 WebP + JPG 回退，补齐 `width/height` 或 `aspect-ratio` 防 CLS；首页 hero 加 `srcset` / `sizes`、保留 `fetchpriority="high"` | 图片总重 ≤ 1.5 MB（WebP 优先加载）；Lighthouse 移动端 CLS < 0.05、LCP 不退化；首页、校园画廊、新闻详情等 13 张图显示正常无变形 | 0.7 人日 |
-| Q4 | 路由预取 | 把路由懒加载的 `import()` 抽成共享映射（`routeModules`）；链接 hover / focus 或 `IntersectionObserver` 进入视口时预热同一 chunk；`AppLink` 增加 `prefetch`（默认开启），移动端用 `IntersectionObserver` / `touchstart`，避免一次性预取全部 | 首屏只加载首页与当前页 chunk；hover「院系设置」「选课中心」等后 Network 提前出现对应 chunk，点击无白屏；不重复请求 | 0.4 人日 |
-| Q7 | E2E 冒烟 | 引入 `@playwright/test`（只装 chromium）；`playwright.config.ts` 用 `webServer` 启动 `npm run preview`；5 条主链路：① 官网主导航（首页→学院→新闻→详情） ② 登录失败 / 成功（演示账号） ③ 选课→退选→刷新保持 ④ 课表切换周次 ⑤ 退出登录后访问 `/jwxt` 回到登录页；补 1 条移动端抽屉导航用例；接入 CI，失败时保留 trace / 截图 | 5 条主链路 + 移动端导航在本地与 CI 均通过 | 0.8 人日 |
+| 编号 | 结果 | 验证情况 |
+| --- | --- | --- |
+| Q8 CI 与 Dependabot | 新增 `.github/workflows/ci.yml`：PR、非 main 分支 push、手动触发，`check` job 执行 lint → tsc → 单测覆盖率 → build → 主包 gzip ≤ 150 KB 检查，`e2e` job 安装 chromium 跑 `npm run test:e2e` 并上传失败报告 / trace；新增 `.github/dependabot.yml`（npm 与 github-actions 周一 09:00 Asia/Shanghai，minor / patch 分组，忽略 major）；`deploy.yml` 在 lint 后加入单元测试步骤 | 本地等价命令全部通过；推送后由 Actions 自动验证，PR 工作流权限只读（`contents: read`） |
+| Q6 单元测试 | 引入 Vitest 5 + jsdom + Testing Library + coverage-v8；新增 `vitest.config.ts`、`src/test/setup.ts` 与 5 个测试文件：`gpa`、`schedule`、`format`、`jwxtStorage`、`JwxtProvider`；`package.json` 增加 `test` / `test:coverage` | 78 条用例全部通过；Stmts 100% / Branches 96.9% / Funcs 100% / Lines 100%，高于 80 / 75 / 80 / 80 阈值；已接入 CI 与 deploy |
+| Q3 图片优化 | 新增 `scripts/optimize-images.mjs`（sharp，q=70，13 张 JPG 生成 480 / 960 / 1280 或 1600 三档 39 张 WebP，输出到 `src/assets/images/optimized/`）；新增 `ResponsiveImage` 组件，以 `<picture><source type="image/webp" srcset sizes>` + `<img>` JPG 回退输出并自动补 `width/height`；全部页面直接 `<img>` 已替换，`base.css` 补 `picture { display: contents; }`；`package.json` 增加 `optimize:images` | 最大档 WebP 合计 1458.4 KB ≤ 1.5 MB；构建通过；E2E 质量用例验证主视觉 `<picture>` 加载多尺寸 WebP、保留 JPG 回退与原始宽高；其余 13 张图逐页显示正常无变形 |
+| Q4 路由预取 | 新增 `src/lib/routePrefetch.ts`：共享 `pageLoaders`、`loaderForPath`、`prefetchRoute`（WeakSet 防重复、失败可重试，支持学院 / 新闻 / 教务路径）；`router.tsx` 复用同一 loader；`AppLink` 新增 `preload`（默认开启，hover / focus / touchstart 触发，`'visible'` 用 IntersectionObserver 提前 200px 预取）；`NewsCard` 标题链接启用视口预取 | E2E 质量用例验证：首屏只加载首页 chunk，hover「院系设置」后仅请求一次 `Schools-*.js`，点击不再重复请求；lint 0/0、构建通过 |
+| Q7 E2E 冒烟 | 引入 `@playwright/test`（chromium）；`playwright.config.ts` 用 `webServer` 启动 build + preview；`e2e/smoke.spec.ts` 覆盖官网主导航、登录失败 / 成功、选课→刷新保持→退选→刷新保持、课表周次切换、退出登录后访问教务回登录页；`e2e/mobile.spec.ts` 覆盖移动端抽屉导航；`e2e/quality.spec.ts` 覆盖 Q3 / Q4；失败保留 trace、截图与报告 | 本地 `npx playwright test` 8 条全部通过（约 10 秒）；CI 失败自动上传 `playwright-report` 与 `test-results`（保留 7 天） |
 
 > 说明：Q6 和 Q7 的依赖只装在 devDependencies；Q3 的 `sharp` 只在本地生成图片时使用，不参与线上构建。
 
@@ -94,28 +94,36 @@
 | 批次 | 包含项 | 交付结果 | 预估 |
 | --- | --- | --- | --- |
 | 已完成（2026-12-29） | Q1、Q2、Q5、J7、D1 | 质量兜底 + 线上可访问 | 已完成 |
-| 下一批（阶段一收尾） | Q8 → Q6 → Q3 → Q4 → Q7 | M1「稳」达成：可回归、可自动检查的工程基线 + 更轻的图片与更顺的导航 | 约 2.5–3 人日 |
+| 已完成（2026-12-29） | Q8 → Q6 → Q3 → Q4 → Q7 | M1「稳」达成：可回归、可自动检查的工程基线 + 更轻的图片与更顺的导航 | 已完成 |
 | 体验首批（可选，阶段二） | W1、J2、J3、J4、D4 | 用户可感知的增强：全局搜索、课表导出、成绩图表、考试安排、暗色模式 | 约 3.4 人日 |
 | 上线增强（阶段三） | D2、D3、D6、W5 | 可分享、可安装、可离线、指标有守门 | 约 2.8 人日 |
 
 | 里程碑 | 包含项 | 状态 |
 | --- | --- | --- |
-| M1「稳」 | Q1–Q8 | 进行中：Q1 / Q2 / Q5 已完成，剩 Q3 / Q4 / Q6 / Q7 / Q8 |
+| M1「稳」 | Q1–Q8 | ✅ 已完成（2026-12-29） |
 | M2「全」 | W1–W5、J1–J7 | 进行中：J7 已完成 |
 | M3「上线」 | D1–D4、D6 | 进行中：D1 已完成 |
 
 ## 8. 风险与注意事项
 
 - **GitHub Pages 配置**：仓库 Pages 已开启（Source = GitHub Actions），`deploy.yml` 只在 main 推送时发布；不要提交 `dist/`；`VITE_BASE` 只在 CI 构建时注入，本地开发默认 `/`；若以后换自定义域名或根路径托管，可去掉 `VITE_BASE`。
-- **包体积余量很小**：主 JS gzip 131.3 KB，距 150 KB 预算仅 18.7 KB。图表、搜索、动画优先手写 SVG / CSS / 原生 API；测试、Playwright、sharp 严格放 devDependencies；CI 中可对主包 gzip 做体积检查。
+- **包体积余量很小**：主 JS gzip 137.76 KB，距 150 KB 预算仅 12.24 KB，CI 已有硬守门。图表、搜索、动画优先手写 SVG / CSS / 原生 API；测试、Playwright、sharp 严格放 devDependencies。
 - **localStorage 兼容**：当前两个键 `caohe.jwxt.session.v1`、`caohe.jwxt.selected.v1`；J1 多账号改造时要保留旧键迁移，避免升级后登录态丢失。
-- **CI 权限与成本**：PR 工作流只读（`contents: read`），不要给 PR 授予 `pages: write`；E2E 只跑 chromium，Playwright 浏览器可缓存；`concurrency` 避免重复任务堆积。
-- **图片优化回归**：Q3 保留 JPG 回退与显式尺寸，改造后逐页检查首页、校园画廊（灯箱）、新闻详情、学院页的裁切与清晰度，并确认 LCP 图仍带 `fetchpriority="high"`。
+- **CI 权限与成本**：PR 工作流只读（`contents: read`），不要给 PR 授予 `pages: write`；E2E 只跑 chromium；Dependabot 每周分组提 minor / patch，忽略 major，升级依赖后以 lint + 单测 + E2E 回归。
+- **图片优化回归**：修改或新增 JPG 后运行 `npm run optimize:images` 重新生成 WebP，并确认新图已纳入 `images.ts`；逐页检查首页、校园画廊（灯箱）、新闻详情、学院页的裁切与清晰度，确认 LCP 图仍带 `fetchpriority="high"`。
+- **新增懒加载路由**：需同步登记到 `src/lib/routePrefetch.ts` 的 `pageLoaders`（路由与预取共用），否则预取拿不到对应 chunk。
 - **内容边界**：任何新增的「合作单位」「就业数据」「联系方式」都必须保持虚构，不得使用真实机构名称或真实电话。
 - **可访问性回归**：新增弹层一律用原生 `<dialog>` 或遵循 `useLightDismiss`，新动画必须尊重 `prefers-reduced-motion`；全局搜索等键盘交互需可见焦点。
 
 ## 9. 进度记录
 
+- **2026-12-29 · 阶段一收尾 5 项完成（M1 达成）**
+  - Q8：新增 `.github/workflows/ci.yml`（PR / 非 main push / 手动；check + e2e 两个 job）与 `.github/dependabot.yml`；`deploy.yml` 增加单元测试步骤。
+  - Q6：新增 Vitest 配置与 5 个测试文件共 78 条用例，覆盖 `gpa` / `schedule` / `format` / `jwxtStorage` / `JwxtProvider`；Stmts / Lines / Funcs 100%、Branches 96.9%，`npm test` / `npm run test:coverage` 可用。
+  - Q3：新增 `scripts/optimize-images.mjs` 与 `ResponsiveImage`，13 张 JPG 生成 39 张 WebP（max 档合计 1458.4 KB），全站 `<picture>` 输出 WebP + JPG 回退并带显式宽高。
+  - Q4：新增 `routePrefetch.ts` 共享 loader 与预取逻辑，`AppLink` 支持 hover / focus / touchstart 与 `'visible'` 视口预取，`NewsCard` 启用视口预取。
+  - Q7：新增 Playwright 配置与 `e2e/` 下 8 条用例（6 条冒烟 / 移动端 + 2 条 Q3 / Q4 质量用例），本地全部通过。
+  - 全套验证：`npm run lint` 0 错误 0 警告，`npx tsc -b` 通过，`npm run test:coverage` 78/78 通过，`npm run build` 主 JS 415.47 KB（gzip 137.76 KB ≤ 150 KB），`npx playwright test` 8/8 通过。
 - **2026-12-29 · v3 计划更新**
   - 阶段一 Top 5 已全部完成并上线：Q1 lint 0/0、Q2 路由错误边界、Q5 本地数据自愈、J7 选课筛选同步 URL、D1 GitHub Pages 自动部署（工作流 success，线上地址可访问）。
   - 重排阶段一剩余事项为下一批：Q8 CI → Q6 单元测试 → Q3 图片优化 → Q4 路由预取 → Q7 E2E。

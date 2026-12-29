@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import { AppLink } from '@/components/ui/AppLink'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { Icon } from '@/components/ui/Icon'
+import { ResponsiveImage } from '@/components/ui/ResponsiveImage'
 import { ScrollProgress } from '@/components/ui/ScrollProgress'
 import { getCollege } from '@/data/colleges'
 import { formatNewsDate, getNews, newsSorted } from '@/data/news'
@@ -47,7 +48,7 @@ export default function NewsDetail() {
       <ScrollProgress />
       <article className="news-article">
         <header className="news-article__header on-dark">
-          <img className="news-article__bg" src={item.cover} alt="" fetchPriority="high" decoding="async" />
+          <ResponsiveImage className="news-article__bg" src={item.cover} alt="" sizes="100vw" fetchPriority="high" />
           <div className="container news-article__header-inner">
             <Breadcrumb
               items={[
@@ -70,7 +71,7 @@ export default function NewsDetail() {
         <div className="container news-article__layout">
           <div className="news-article__main">
             <figure className="news-article__cover">
-              <img src={item.cover} alt={`${item.title} 配图`} width={1280} height={800} decoding="async" />
+              <ResponsiveImage src={item.cover} alt={`${item.title} 配图`} sizes="(max-width: 1024px) 100vw, 760px" />
               <figcaption>配图为 AI 生成的演示图片</figcaption>
             </figure>
 
@@ -130,7 +131,7 @@ export default function NewsDetail() {
               {related.map((n) => (
                 <li key={n.id}>
                   <AppLink to={`/news/${n.id}`} className="news-aside__item">
-                    <img src={n.cover} alt="" loading="lazy" decoding="async" width={1280} height={800} />
+                    <ResponsiveImage src={n.cover} alt="" loading="lazy" sizes="96px" />
                     <span className="news-aside__text">
                       <span className="tag">{n.category}</span>
                       <strong>{n.title}</strong>

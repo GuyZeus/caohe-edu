@@ -3,6 +3,7 @@ import { AppLink } from '@/components/ui/AppLink'
 import { Icon } from '@/components/ui/Icon'
 import { Lightbox } from '@/components/ui/Lightbox'
 import { PageHero } from '@/components/ui/PageHero'
+import { ResponsiveImage } from '@/components/ui/ResponsiveImage'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { calendarTypeLabel, campusLife, gallery, schoolCalendar } from '@/data/campus'
 import { img } from '@/data/images'
@@ -92,7 +93,12 @@ export default function Campus() {
                   onClick={() => setLightboxIndex(index)}
                   aria-label={`查看大图：${item.title}`}
                 >
-                  <img src={item.src} alt="" loading="lazy" decoding="async" width={1280} height={800} />
+                  <ResponsiveImage
+                    src={item.src}
+                    alt=""
+                    loading="lazy"
+                    sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 560px"
+                  />
                   <span className="gallery-tile__caption">
                     <strong>{item.title}</strong>
                     <span>{item.location}</span>

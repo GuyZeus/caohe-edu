@@ -1,4 +1,5 @@
 import { PageHero } from '@/components/ui/PageHero'
+import { ResponsiveImage } from '@/components/ui/ResponsiveImage'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { Icon } from '@/components/ui/Icon'
 import { img } from '@/data/images'
@@ -40,7 +41,7 @@ export default function About() {
             </dl>
           </div>
           <figure className="about-intro__figure">
-            <img src={img.heroCampus} alt="漕河校区航拍全景：漕河环抱校园" loading="lazy" decoding="async" width={1600} height={900} />
+            <ResponsiveImage src={img.heroCampus} alt="漕河校区航拍全景：漕河环抱校园" loading="lazy" sizes="(max-width: 900px) 100vw, 50vw" />
             <figcaption>漕河校区 · 漕河环抱的校园</figcaption>
           </figure>
         </div>
@@ -82,7 +83,7 @@ export default function About() {
               desc="七十余载，一条与河同行的办学之路。"
             />
             <figure className="about-history__figure">
-              <img src={img.library} alt="漕河大学图书馆中庭" loading="lazy" decoding="async" width={1280} height={800} />
+              <ResponsiveImage src={img.library} alt="漕河大学图书馆中庭" loading="lazy" sizes="(max-width: 900px) 100vw, 42vw" />
             </figure>
           </div>
           <ol className="timeline">
@@ -138,7 +139,7 @@ export default function About() {
             {university.campuses.map((campus) => (
               <article key={campus.name} className="campus-card">
                 <div className="campus-card__media">
-                  <img src={campus.image} alt={`${campus.name}校园风光`} loading="lazy" decoding="async" width={1280} height={800} />
+                  <ResponsiveImage src={campus.image} alt={`${campus.name}校园风光`} loading="lazy" sizes="(max-width: 720px) 100vw, 50vw" />
                   <span className="tag tag--gold">{campus.tag}</span>
                 </div>
                 <div className="campus-card__body">

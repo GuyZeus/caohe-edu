@@ -45,6 +45,11 @@
     max-width: 100%;
   }
 
+  /* <picture> 只负责格式协商，不参与布局，让内部 img 继续按外层容器排版 */
+  picture {
+    display: contents;
+  }
+
   img {
     height: auto;
   }
